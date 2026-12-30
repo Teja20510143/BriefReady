@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BriefReady</title><link rel="icon" type="image/svg+xml" href="/static/briefready-icon.svg"><link rel="stylesheet" href="/static/styles.css"><script defer src="/static/session.js"></script><script defer src="/static/profile.js"></script><script defer src="/static/review.js"></script><script defer src="/static/app.js"></script><script defer src="/static/contact.js"></script><link rel="stylesheet" href="/static/tools.css"><script defer src="/static/project-tools.js"></script><link rel="stylesheet" href="/static/review.css"></head>
+<body>
+<svg id="waves" viewBox="0 0 1500 690" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+<!-- Map the original black background to white for multiply blending in light mode.
+     Keep the red artwork red and switch the white lettering to dark ink. -->
+<svg width="0" height="0" class="wordmark-filter" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="brand-light" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+      <feColorMatrix type="matrix" values="
+        -.11 -.78  0    0  1
+        -.96  .055 0    0  1
+        -.92  .05  0    0  1
+         0    0    0    1  0"/>
+    </filter>
+  </defs>
+</svg>
+<header id="workspaceHeader" hidden>
+  <img class="wordmark" src="/static/briefready.png" width="1600" height="533" alt="BriefReady">
+  <button id="savedToggle" aria-label="Saved briefs" aria-controls="library" aria-expanded="false" hidden><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6m3-3v5l4 2"/></svg><span>Saved briefs</span></button>
+  <button type="button" class="theme-toggle" aria-label="Switch to light mode"><svg class="sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg><svg class="moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13.1A9.1 9.1 0 0 1 10.9 3 9.1 9.1 0 1 0 21 13.1Z"/></svg></button>
+  <button type="button" id="openProfile" aria-haspopup="dialog" aria-controls="profilePanel" aria-label="Profile and settings" title="Profile & settings">
+    <span class="avatar" aria-hidden="true"><span class="initial"></span><img hidden alt=""></span>
+  </button>
+  <button id="logout" aria-label="Sign out" title="Sign out">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg><span>Sign out</span>
+  </button>
+</header>
+<main>
+<section id="desk" hidden>
+<aside id="library" hidden aria-label="Saved briefs"><button id="fresh" class="primary">＋ New brief</button><h3>Saved briefs</h3><div id="history"></div></aside>
+<div id="composer" role="region" aria-labelledby="request-label">
+  <div class="writer">
+    <span class="glass-light" aria-hidden="true"><span class="glass-rim"></span></span>
+    <div class="writer-head">
+      <label id="request-label" for="source"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 5v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2ZM7 8h10M7 12h6"/></svg>Client request</label>
+      <button id="paste"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8 12h8m-8 4h5"/></svg>Paste</button>
+    </div>
+    <textarea dir="auto" id="source" maxlength="12000" aria-describedby="privacy" rows="6" placeholder="Paste a message, email, or project description here…"></textarea>
+    <div class="writer-actions">
+      <span id="counter">0 / 12,000</span>
+      <button id="clearText" hidden>Clear</button>
+      <button class="primary" id="analyze"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4c1.2 6.3 2.7 7.8 9 9-6.3 1.2-7.8 2.7-9 9-1.2-6.3-2.7-7.8-9-9 6.3-1.2 7.8-2.7 9-9ZM19 1v6m-3-3h6"/></svg><span>Generate brief</span></button>
+    </div>
+  </div>
+  <div class="reading" id="sourceReading" hidden></div>
+  <div class="privacy"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM8.8 12l2.2 2.2 4.5-4.5"/></svg><span id="privacy"></span></div>
+  <div class="member-tools"><div class="request-tools"><button class="tool-open" data-open-chat aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13v3a3 3 0 0 1-3 3H9l-6 3V7a3 3 0 0 1 3-3h6M7 10h5m-5 4h8M18 1l1.5 4L23 6.5 19.5 8 18 12l-1.5-4L13 6.5 16.5 5Z"/></svg>Project assistant</button><button class="tool-open" data-open-language aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>Translate</button><button id="manual">Manual draft</button></div></div>
+  <div class="example-dock">
+    <h2 class="try" id="example-heading">Try an example</h2>
+    <div class="examples" role="group" aria-labelledby="example-heading">
+      <button type="button" id="quick" aria-label="Website design example"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM3 9h18m-14-2.6h.1m2.9 0h.1"/></svg><span class="example-name" aria-hidden="true">Website design</span></button>
+      <button type="button" id="sample" aria-label="Mobile app example"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM11 18.8h2"/></svg><span class="example-name" aria-hidden="true">Mobile app</span></button>
+      <button type="button" id="identity" aria-label="Brand identity example"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="m3 3 14 4 2 8-4 4-8-2Zm0 0 7 7m6 10 5-5 2 2-5 5ZM12 10a2 2 0 1 0 .001 4A2 2 0 0 0 12 10Z"/></svg><span class="example-name" aria-hidden="true">Brand identity</span></button>
+    </div>
+  </div>
+</div>
+<div id="editor" hidden>
+  <div class="result-bar">
+    <button id="newRequest"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></svg>New request</button>
+    <div class="main-actions">
+      <button id="ask"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 5v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2ZM7 8h10M7 12h6"/></svg>Copy questions</button>
+      <button id="copy" class="primary"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1ZM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy brief</button>
+    </div>
+  </div>
+  <div class="result-name">
+    <label for="title">Draft brief <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5 4 4M4 16l13-13a2 2 0 0 1 3 3L7 19l-5 2Z"/></svg></label>
+    <input id="title" maxlength="120" aria-label="Project title" placeholder="Name your project">
+    <p id="reviewNote"></p>
+  </div>
+  <div class="columns">
+    <div class="context">
+      <article class="original"><div class="context-label"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 5v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2ZM7 8h10M7 12h6"/></svg>Original request</div><blockquote><pre dir="auto" id="original"></pre></blockquote><div class="reading" id="briefReading" hidden></div><div id="replyLog"></div><button id="editRequest"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5 4 4M4 16l13-13a2 2 0 0 1 3 3L7 19l-5 2Z"/></svg>Edit request</button></article>
+      <nav id="outline" aria-label="Brief sections"></nav>
+      <div class="request-tools"><button class="tool-open" data-open-chat aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13v3a3 3 0 0 1-3 3H9l-6 3V7a3 3 0 0 1 3-3h6M7 10h5m-5 4h8M18 1l1.5 4L23 6.5 19.5 8 18 12l-1.5-4L13 6.5 16.5 5Z"/></svg>Project assistant</button><button class="tool-open" data-open-language aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>Translate</button><button class="tool-open" id="downloadBrief"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 15v5a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-5"/></svg>Freelancer PDF</button><button class="primary" id="save">Save brief</button></div>
+    </div>
+    <div><div id="groups"></div><details id="contactClient">
+  <summary>
+    <span class="contact-badge">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10l7 3 3 8 8-18Zm0 0L10 13"/></svg>
+    </span>
+    <span class="contact-heading">Contact client<span id="questionCount"></span></span>
+    <span class="contact-toggle">Send to client <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+  </summary>
+  <div class="channels" role="group" aria-label="Send to client">
+    <button id="emailQuestions" data-channel="email" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Email
+    </button>
+    <button data-channel="whatsapp" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8 17.2a9.7 9.7 0 1 1 3.5 3.3L2 22Z"/><path class="solid" d="M8.2 6.4c.8-.1 1 0 1.2.6l1 2.3c.2.5-.2.9-1 1.7.8 1.7 2 2.8 3.9 3.5l1-1.3c.3-.4.6-.4 1-.2l2.3 1.1c.5.2.4.9.1 1.6-.9 2.2-3.8 1.7-5.9.5-2.9-1.5-5.1-4.5-5.3-6.9-.1-1.3.9-2.8 1.7-2.9Z"/></svg>WhatsApp
+    </button>
+    <button data-channel="sms" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.2c0 5-4.2 8.7-10 8.7a13 13 0 0 1-4.2-.7L3 21l1.3-4.4A7.6 7.6 0 0 1 2 11.2c0-4.9 4.4-8.6 10-8.6s10 3.7 10 8.6Z"/><path d="M7.5 11.4h.1m4.4 0h.1m4.4 0h.1" stroke-width="2.5"/></svg>Messages
+    </button>
+    <button data-channel="linkedin" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3"/><path d="M7 10v7m4-7v7m0-4a3 3 0 0 1 6 0v4M7 6.8v.1" stroke-width="2.2"/></svg>LinkedIn
+    </button>
+    <button data-channel="x" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h5.4L21 21h-5.4ZM20 3l-6.8 7.8m-2.4 2.7L4 21"/></svg>X
+    </button>
+    <button data-channel="telegram" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 10.6 20-8-4 19-7.7-6 7.1-8.2-9.8 6Z"/></svg>Telegram
+    </button>
+  </div>
+</details>
+</div>
+  </div>
+</div>
+</section>
+<dialog class="tool-modal" id="copyPanel" aria-labelledby="copyHeading"><div class="contact-top"><h2 id="copyHeading">Copy selected text</h2><button class="dismiss" aria-label="Close" id="copyClose">×</button></div><p>Use Ctrl+C or ⌘C to copy the selected text.</p><textarea id="copyText" rows="9" aria-label="Text to copy" readonly></textarea></dialog>
+</main><div role="status" id="status"></div>
+<p id="sessionError" hidden>BriefReady couldn’t check your session. <a href="/">Try again</a></p>
+<dialog class="tool-modal" id="assistantPanel" aria-labelledby="assistantTitle">
+  <div class="contact-top"><h2 id="assistantTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13v3a3 3 0 0 1-3 3H9l-6 3V7a3 3 0 0 1 3-3h6M7 10h5m-5 4h8M18 1l1.5 4L23 6.5 19.5 8 18 12l-1.5-4L13 6.5 16.5 5Z"/></svg> Project assistant</h2><button class="dismiss" data-close aria-label="Close project assistant">×</button></div>
+  <p id="assistantMode"></p>
+  <div id="chatLog" role="log" aria-label="Project conversation"></div>
+  <div id="suggestions" hidden></div>
+  <div id="chatEntry">
+    <div class="quick-actions">
+      <button id="gapCheck">Check gaps</button>
+      <button id="generateQuestions">Suggest questions</button>
+      <button id="showScope">Show confirmed scope</button>
+    </div>
+    <div class="input-mode">
+      <label><input type="radio" name="chatType" value="ask" checked> Ask privately</label>
+      <label><input type="radio" name="chatType" value="reply"> Add client reply</label>
+    </div>
+    <textarea id="chatText" rows="3" maxlength="4000" dir="auto" aria-label="Message to project assistant" placeholder="What should I clarify before building this?"></textarea>
+    <div class="contact-top"><span id="chatHelp"></span><button class="primary" id="chatSend">Ask</button></div>
+  </div>
+  <p class="tool-status" id="chatStatus" role="status"></p>
+</dialog>
+<dialog class="tool-modal" id="languagePanel" aria-labelledby="languageTitle">
+  <div class="contact-top"><h2 id="languageTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg> Translate</h2><button class="dismiss" data-close aria-label="Close translator">×</button></div>
+  <p id="languageInfo"></p>
+  <div class="language-grid">
+    <label>From<select id="fromLanguage"></select></label>
+    <label>Translate to<input list="languageList" id="targetLanguage" maxlength="60" placeholder="Language name"><datalist id="languageList"></datalist></label>
+  </div>
+  <p id="languageScope"></p>
+  <button id="translateNow" class="primary">Translate</button> <button hidden id="cancelDownload">Cancel</button>
+  <div id="translationResult" hidden>
+    <div id="translationPreview"></div>
+    <div class="quick-actions"><button id="copyTranslation">Copy translation</button><button id="applyTranslation" class="primary">Use translation</button></div>
+  </div>
+  <p id="translateStatus" role="status" class="tool-status"></p>
+</dialog>
+<div id="printBrief" hidden></div>
+<dialog id="profilePanel" aria-labelledby="profileTitle">
+  <div class="contact-top">
+    <h2 id="profileTitle">Profile &amp; settings</h2>
+    <button type="button" id="closeProfile" aria-label="Close profile settings" autofocus>×</button>
+  </div>
+  <div class="profile-identity">
+    <span class="avatar" aria-hidden="true"><span class="initial"></span><img hidden alt=""></span>
+    <div>
+      <span id="profileEmail"></span>
+      <div class="logo-controls">
+        <button id="chooseLogo" type="button">Upload picture</button>
+        <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        <button id="removeLogo" type="button" hidden>Remove</button>
+      </div>
+    </div>
+  </div>
+  <p class="logo-hint">PNG, JPG or WebP up to 5 MB. Only visible in your workspace.</p>
+  <div id="profileFeedback" role="status"></div>
+</dialog>
+<dialog id="mailDialog" aria-labelledby="mailTitle" aria-describedby="mailInfo">
+  <div class="contact-top">
+    <h2 id="mailTitle">Send to client</h2>
+    <button id="closeMail" aria-label="Close">×</button>
+  </div>
+  <p id="mailInfo"></p>
+  <div class="contact-fields">
+    <label id="emailField">Client email<input id="address" type="email" placeholder="client@example.com" autocomplete="off" maxlength="254" required></label>
+    <label id="phoneField" hidden>Phone with country code (optional)<input id="phone" type="tel" placeholder="+1 202 555 0100" autocomplete="off" maxlength="28"></label>
+    <label id="handleField" hidden>Telegram username (optional)<input id="handle" placeholder="@username" autocomplete="off" maxlength="33"></label>
+    <label id="formatField">Format<select id="format"><option value="text">Plain text</option><option value="pdf">PDF attachment</option></select></label>
+  </div>
+  <div class="contact-top">
+    <strong id="choiceCount"></strong>
+    <button id="toggleAll" class="text-action">Clear all</button>
+  </div>
+  <div id="questionList" role="group" aria-label="Questions to include"></div>
+  <div class="custom-question">
+    <input id="extraQuestion" type="text" placeholder="Add your own question…" maxlength="1000" aria-label="Add a question to the brief">
+    <button id="addQuestion">+ Add</button>
+  </div>
+  <div id="mailError" role="status"></div>
+  <textarea readonly hidden id="manualCopy" aria-label="Select and copy these questions"></textarea>
+  <div class="contact-actions">
+    <button id="copySelected">Copy text</button>
+    <button id="prepare" class="primary">Open email draft</button>
+    <button id="sendMail" class="primary" hidden>Send email</button>
+  </div>
+</dialog>
+</body></html>

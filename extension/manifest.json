@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "BriefReady",
+  "version": "1.0.0",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "action": {
+    "default_title": "Send selection to BriefReady",
+    "default_popup": "popup.html"
+  }
+}

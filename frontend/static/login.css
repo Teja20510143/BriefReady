@@ -1,0 +1,81 @@
+/* A centered account form with the same red ribbons and glass edges as the editor. */
+.login-page {
+  background: radial-gradient(ellipse 42% 62% at 50% 45%, #8b14261c, transparent), var(--canvas);
+}
+.login-page::before {
+  height: 100%;
+  background: radial-gradient(ellipse 28% 38% at 0% 49%, #ee103039, transparent),
+              radial-gradient(ellipse 27% 37% at 100% 48%, #ed002c3b, transparent);
+}
+.login-page #waves {
+  top: 50%;
+  transform: translateY(-50%);
+  height: min(680px, 80vh);
+  --wave-fade: linear-gradient(90deg,#000,#000b 20%,transparent 47%,transparent 53%,#000b 80%,#000);
+}
+#welcome {
+  display: grid;
+  padding: 76px 0 52px;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+#welcome .theme-toggle {
+  top: 24px;
+  right: max(4vw, 18px);
+  height: 40px;
+  width: 40px;
+  background: transparent;
+  border-color: var(--muted-line);
+}
+#welcome .theme-toggle:hover {color: var(--ink); border-color: var(--accent)}
+#auth {
+  width: min(100%, 436px);
+  padding: 28px clamp(22px, 4vw, 38px) 30px;
+  border: 1px solid #ffffff26;
+  border-radius: 26px;
+  background: linear-gradient(140deg,#ffffff11,transparent 48%,#ffffff05), #151418c9;
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  box-shadow: 0 24px 85px #0005, inset 0 1px #ffffff17;
+}
+[data-theme=light] #auth {
+  border-color: #fff;
+  background: linear-gradient(140deg,#ffffffee,#ffffff94);
+  box-shadow: 0 18px 64px #6c12331a, 0 0 0 1px #80203b15;
+}
+#auth .wordmark {width: min(208px, 72%); margin: 0 auto 19px}
+#heading {font-size: clamp(1.625rem, 4vw, 1.875rem); line-height: 1.15; letter-spacing:-.035em; margin: 0 0 28px; font-weight: 680}
+#auth label {font-size: .9rem; color: var(--ink); font-weight: 550}
+#auth .login-email, #auth .password-field {margin: 7px 0 19px}
+#auth input {
+  margin: 0;
+  height: 49px;
+  border: 1px solid var(--control-edge);
+  border-radius: 11px;
+  background: color-mix(in srgb,var(--well) 75%,transparent);
+  font-size: 1rem;
+}
+#auth input:focus {border-color: var(--brand); outline: 3px solid #ed224322; outline-offset: 0}
+#auth #submit {height: 50px; border-radius: 11px; margin: 25px 0 0; font-size: 1rem}
+#auth #switch {margin: 16px 0 -6px; padding: 10px 0; font-size: .9rem; font-weight: 450; color: var(--muted)}
+#switch span {color: var(--accent); font-weight: 630}
+#switch:hover span {text-decoration: underline; text-underline-offset: 3px}
+#authMessage {font-size:.9rem; color:var(--accent); margin:14px 0; line-height:1.45}
+#authMessage:empty {display:none}
+#authMessage:not(:empty) + #submit {margin-top: 14px}
+#providers {margin-top: 16px; display:flex; flex-wrap:wrap; gap: 10px}
+#providers a {font-size:.9rem; padding:11px; margin:0; flex: 1 1 152px; font-weight:550}
+@media(max-width:500px) {
+  #welcome{padding:68px 0 24px}
+  #welcome .theme-toggle{top:15px}
+  #auth{border-radius:21px; padding:22px 22px 20px}
+  #auth .wordmark{margin-bottom:14px}
+  #heading{margin-bottom:23px}
+  #auth #switch{margin-top:12px}
+}
+@media(max-height:670px) {
+  #auth .wordmark{width:164px; margin-bottom:8px}
+  #heading{font-size:1.5rem; margin-bottom:17px}
+  #auth #submit{margin-top:16px}
+  #auth .login-email,#auth .password-field{margin-bottom:12px}
+}
