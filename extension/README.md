@@ -1,1 +1,31 @@
-See the project README for installation and privacy notes.
+# BriefReady for Chrome and Edge
+
+## Install the test build
+
+1. Extract the ZIP to a folder you will keep, or use the repository's `extension/` directory.
+2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge. Turn on **Developer mode**.
+3. Click **Load unpacked**. Select the folder that contains `manifest.json`. Pin BriefReady for easy access. Disable an older copy if necessary.
+
+Use Chrome 120+ or a current Chromium-based Edge. After updating an unpacked folder, click **Reload** on its extension card and refresh the workspace.
+
+## Try a sample first
+
+1. Open a sample message in Gmail or Outlook on the web. Try “I need a bakery website with online ordering. I want it ready soon.”
+2. Open BriefReady. Click **Read open email** to allow reading one displayed body, or highlight just the request and use **Read selected text**. Other webmail sites can use selection on ordinary pages.
+3. Edit the preview. Remove names, contact details, old replies, secrets and any information you cannot share. Choose **Discard** to cancel or **Open in BriefReady** to continue.
+4. Sign in on [BriefReady on Render](https://briefready-b1uj.onrender.com/) if prompted. Confirm the correct account. Click **Insert email** within ten minutes in that tab. An existing request is never overwritten.
+5. Review the text and the analysis notice. **Generate brief** runs the existing site workflow. Check the result and correct the questions. **Save brief** stores the brief in your account. **Freelancer PDF** downloads the full, private brief. Keep that file private.
+6. With a generated or saved brief open on Render, open the extension again, then click **Read questions**. Only the question fields are used. If the site's contact dialog is open, the extension offers only the questions checked there.
+7. Select each question you want to share. Review the whole reply for confidential information, including anything in generated questions. Click **Copy reply** and paste into your original mail thread. Add your name, verify the recipient and send it yourself. The extension has no send action.
+
+## Privacy and limits
+
+- The popup checks the active tab's URL to show the appropriate buttons. It reads page content only after your click. There is no background inbox access. No mail password, API key or OAuth token is needed by the extension.
+- The preview stays in the popup until you choose to open the workspace. A one-time import is bound to the new tab using browser extension session storage. The address contains no email text. The import expires after ten minutes. Insertion, discard and closing that tab clear the pending copy. Cleanup may be delayed while the browser sleeps, but expired requests are rejected.
+- A content script runs only on the configured BriefReady host. It checks for a pending import. The email reaches the website when you click **Insert email** in the signed-in workspace. The site's own privacy and retention rules then apply. With Gemini enabled, generation sends the request through the existing backend to Gemini. Otherwise the site can use its local analysis. Copying a reply puts it on the system clipboard, which may sync across devices.
+- Open-message detection uses visible page elements on mail.google.com and outlook.live.com, outlook.office.com or outlook.office365.com. These layouts may change. Known quoted blocks and signatures are skipped where recognized. Always review the preview. If a thread is ambiguous or the email is inside a frame, select a passage or paste it directly into the website. The limit is 12,000 characters. Selection in form fields, restricted pages and embedded frames is unsupported.
+- The extension uses the Render workspace because it serves sign-in and the app together. A Netlify session may be separate. For another trusted deployment, update both `WORKSPACE` in `config.js` (origin without a trailing slash) and the content script match in `manifest.json` (origin plus `/*`). Use HTTPS for hosted deployments. For local development only, the original origin is `http://127.0.0.1:8000`. Keep the match limited to that host and reload.
+
+## Development checks
+
+From the repository root, run `node --test extension/tests/extension.test.js frontend/tests/review.test.js` with Node 20+ and `python -m pytest -q backend/tests` with the existing project dependencies. The tests simulate Chrome APIs. For a native check, install unpacked and follow the sample above. Also verify sign-in, an ambiguous thread, a discarded import, a second tab without the import, and an empty reply until questions are selected. Use synthetic data and leave the email unsent.

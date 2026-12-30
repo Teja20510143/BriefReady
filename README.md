@@ -86,9 +86,9 @@ Edit .env, then restart. Set GEMINI_API_KEY and a GEMINI_MODEL available to your
 
 Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET and/or GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET. Register callback URLs at the provider using BASE_URL followed by /oauth/google/callback or /oauth/github/callback. Use a separate provider registration per environment. Configured providers appear on the login screen. Verified provider emails only. Matching email addresses are never automatically linked. Test with separate emails. Local password registration does not verify email ownership or offer account recovery.
 
-## Chrome extension
+## Chrome and Edge extension
 
-Open chrome://extensions, enable Developer mode, choose Load unpacked and select extension/. Select ordinary webpage text, click BriefReady and then Open selection in BriefReady. Sign in if needed. Review before analysis. No persistent host access. Selection travels in a URL fragment (potentially visible in browser history) and temporarily in tab session storage. Avoid secrets. Restricted pages, form controls and embedded frames may not work. For hosting, change base in extension/popup.js to your HTTPS origin with trailing slash and reload the extension.
+Load `extension/` unpacked and use **Read open email** in Gmail or Outlook, or **Read selected text** on an ordinary webpage. Review the excerpt before opening the configured BriefReady workspace. Sign in there, insert the text and generate your brief. Reopen the extension on the finished brief to select questions for a client reply. You review and send it in your email app. See the [extension guide](extension/README.md) for setup, privacy, limitations and tests.
 
 ## Deployment
 
@@ -102,7 +102,7 @@ Before public use, configure proxy body and rate limits, backup and retention po
 - backend/app/analysis.py — Gemini request, structured validation, sample and evidence checks
 - backend/tests/test_app.py — isolated integration tests
 - frontend/index.html, frontend/static/styles.css, frontend/static/app.js — composer, account forms, editor and clipboard
-- extension/manifest.json, extension/popup.html, extension/popup.js, extension/README.md — selected text capture
+- extension/ — Manifest V3 popup, email capture, temporary tab-specific import and client reply preview
 - requirements.txt, .env.example, README.md, Dockerfile, .dockerignore — setup and deployment
 
 
