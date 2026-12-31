@@ -24,7 +24,7 @@ test("MV3 only runs persistently on the workspace, with no mailbox or send permi
   }
 })
 
-function popup(url) {
+function popup(url, execute) {
   const elements = new Map()
   const element = id => {
     if (!elements.has(id)) elements.set(id, {id, value:"", classList:{toggle(){},add(){}},focus(){}})
@@ -35,6 +35,7 @@ function popup(url) {
     tabs:{query:async () => [{id:1, url, windowId:5}]},
     scripting:{executeScript:async info => {
       reads.push(info.args)
+      if (execute) return execute(info)
       return [{result:{text:"Original email"}}]
     }},
     runtime:{sendMessage:async message => {sends.push(message); return {ok:true}}}
@@ -61,6 +62,94 @@ test("opening the popup does not read email, and only the edited text travels on
   assert.equal(sends.length, 1)
   assert.equal(sends[0].text, "Reviewed excerpt")
   assert.equal(element("request").value, "")
+})
+
+function printPage() {
+  const draft = {source:"Confidential client text"}
+  const printed = []
+  const window = {payload:()=>draft, printHandoff:data=>printed.push(data)}
+  window.top = window
+  const document = {
+    body:{hidden:false},
+    querySelector:selector=>selector === "#desk:not([hidden]) #editor:not([hidden])",
+    getElementById:id=>id === "printBrief"
+  }
+  return {context:{window,document,location:new URL(site)}, draft, printed}
+}
+function runPrint(info, context) {
+  // The injected function must work without popup globals or closures.
+  return vm.runInNewContext("(" + info.func.toString() + ")", context)(...info.args)
+}
+async function clickPrint(context) {
+  let result
+  const p = popup(site, info=>{
+    result = runPrint(info, context)
+    return [{result}]
+  })
+  await p.ready
+  await p.element("print").onclick()
+  return {...p, result}
+}
+test("private print runs only on click and returns no brief content to the popup", async () => {
+  const {context, draft, printed} = printPage()
+  let call, result
+  const {ready,reads,sends,element} = popup(site + "/", info=>{
+    call = info
+    result = runPrint(info, context)
+    return [{result}]
+  })
+  await ready
+  assert.equal(element("client").hidden, false)
+  assert.equal(reads.length, 0)
+  await element("print").onclick()
+  assert.equal(call.target.tabId, 1)
+  assert.equal(call.target.allFrames, undefined)
+  assert.equal(call.world, "MAIN")
+  assert.deepEqual([...call.args], [site])
+  assert.equal(printed.length, 1)
+  assert.equal(printed[0], draft)
+  assert.equal(result, "opened")
+  assert.equal(sends.length, 0)
+  assert.equal(element("reply").value, "")
+  assert.match(element("msg").textContent, /Save as PDF/)
+  assert.equal(element("read").disabled, false)
+  assert.equal(element("print").disabled, false)
+})
+test("private print rejects mail tabs, navigated tabs, frames, sign-in and open dialogs", async () => {
+  const mail = popup(gmail)
+  await mail.ready
+  await mail.element("print").onclick()
+  assert.equal(mail.reads.length, 0)
+  for (const [change, code] of [
+    [ctx=>ctx.location = new URL(gmail), "closed"],
+    [ctx=>ctx.location = new URL(site + "/other"), "closed"],
+    [ctx=>ctx.window.top = {}, "closed"],
+    [ctx=>ctx.document.body.hidden = true, "closed"],
+    [ctx=>ctx.document.querySelector = ()=>null, "closed"],
+    [ctx=>ctx.document.querySelector = ()=>true, "dialog"],
+    [ctx=>ctx.window.printHandoff = undefined, "unavailable"]
+  ]) {
+    const {context, printed} = printPage()
+    change(context)
+    let accessed = false
+    context.window.payload = ()=>{accessed = true}
+    const {result} = await clickPrint(context)
+    assert.equal(result, code)
+    assert.equal(accessed, false)
+    assert.equal(printed.length, 0)
+  }
+})
+test("validation and print errors never expose text or disable subsequent actions", async () => {
+  for (const field of ["payload","printHandoff"]) {
+    const {context} = printPage()
+    context.window[field] = ()=>{throw Error("Confidential quote")}
+    const p = await clickPrint(context)
+    assert.equal(p.result, field === "payload" ? "quote" : "unavailable")
+    assert.doesNotMatch(p.element("msg").textContent, /Confidential/)
+    assert.equal(p.element("print").disabled, false)
+    assert.equal(p.element("read").disabled, false)
+    assert.equal(p.sends.length, 0)
+  }
 })
 
 function fixture(origin, document, selection) {

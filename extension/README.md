@@ -6,7 +6,7 @@
 2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge. Turn on **Developer mode**.
 3. Click **Load unpacked**. Select the folder that contains `manifest.json`. Pin BriefReady for easy access. Disable an older copy if necessary.
 
-Use Chrome 120+ or a current Chromium-based Edge. After updating an unpacked folder, click **Reload** on its extension card and refresh the workspace.
+Use Chrome 120+ or a current Chromium-based Edge. If installing 1.1.1 from a new folder, disable the previous copy before loading the new one. Keep your open brief tab in place. The PDF action works without reloading that tab.
 
 ## Try a sample first
 
@@ -14,11 +14,14 @@ Use Chrome 120+ or a current Chromium-based Edge. After updating an unpacked fol
 2. Open BriefReady. Click **Read open email** to allow reading one displayed body, or highlight just the request and use **Read selected text**. Other webmail sites can use selection on ordinary pages.
 3. Edit the preview. Remove names, contact details, old replies, secrets and any information you cannot share. Choose **Discard** to cancel or **Open in BriefReady** to continue.
 4. Sign in on [BriefReady on Render](https://briefready-b1uj.onrender.com/) if prompted. Confirm the correct account. Click **Insert email** within ten minutes in that tab. An existing request is never overwritten.
-5. Review the text and the analysis notice. **Generate brief** runs the existing site workflow. Check the result and correct the questions. **Save brief** stores the brief in your account. **Freelancer PDF** downloads the full, private brief. Keep that file private.
-6. With a generated or saved brief open on Render, open the extension again, then click **Read questions**. Only the question fields are used. If the site's contact dialog is open, the extension offers only the questions checked there.
-7. Select each question you want to share. Review the whole reply for confidential information, including anything in generated questions. Click **Copy reply** and paste into your original mail thread. Add your name, verify the recipient and send it yourself. The extension has no send action.
+5. Review the text and the analysis notice. **Generate brief** runs the existing site workflow. Check the result and correct the questions. **Save brief** stores the brief in your account.
+6. With a generated or saved brief open on Render, close any dialogs. Open the extension and click **Save private PDF**. Choose **Save as PDF** as the destination, check the preview and click **Save**. Keep the file private.
+7. To prepare a reply, open the extension on the same brief and click **Read questions**. Only the question fields are used. If the site's contact dialog is open, the extension offers only the questions checked there.
+8. Select each question you want to share. Review the whole reply for confidential information, including anything in generated questions. Click **Copy reply** and paste into your original mail thread. Add your name, verify the recipient and send it yourself. The extension has no send action.
 
 ## Privacy and limits
+
+- **Save private PDF** uses the site's existing print view in the open tab. It works independently of the site's **Freelancer PDF** server request. The print view includes the original message, brief sections, suggested next steps and any translations or client replies in the brief. Its next steps are shorter than the server PDF's work plan. Only a status code returns to the popup. The extension never attaches the file to a reply.
 
 - The popup checks the active tab's URL to show the appropriate buttons. It reads page content only after your click. There is no background inbox access. No mail password, API key or OAuth token is needed by the extension.
 - The preview stays in the popup until you choose to open the workspace. A one-time import is bound to the new tab using browser extension session storage. The address contains no email text. The import expires after ten minutes. Insertion, discard and closing that tab clear the pending copy. Cleanup may be delayed while the browser sleeps, but expired requests are rejected.

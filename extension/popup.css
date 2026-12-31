@@ -9,6 +9,7 @@ header img { mix-blend-mode:screen }
 header span { font-size:12px; color:#f2b4c0; font-weight:600 }
 main { padding:21px 22px 20px }
 h1 { font-size:21px; line-height:1.3; margin:0; letter-spacing:-.035em; font-weight:660 }
+h2 { font-size:18px; letter-spacing:-.02em; margin:21px 0 0; padding-top:17px; border-top:1px solid #ffffff20 }
 p { margin:7px 0 18px; color:#c1bfc9; overflow-wrap:anywhere }
 button { width:100%; min-height:42px; display:flex; align-items:center; justify-content:center; gap:9px; background:#202026; color:inherit;
   border:1px solid #ffffff24; border-radius:11px; font:inherit; font-weight:600; cursor:pointer }
