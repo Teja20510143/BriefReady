@@ -1,0 +1,9 @@
+.br-import {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px;
+  margin:14px auto; max-width:860px; padding:12px 14px;
+  color:var(--ink); background:var(--surface); border:1px solid var(--edge);
+  border-radius:14px; font-size:14px; line-height:1.45;
+}
+.br-import span {flex:1 1 200px}
+.br-import button {width:auto; margin:0; padding:7px 12px; font-size:14px}
+.br-import button:first-of-type:not(:only-of-type) {background:#c51030; color:white}

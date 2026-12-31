@@ -1,153 +1,116 @@
+![BriefReady. A bakery request becomes a private work plan and a client question about the launch date.](docs/workflow.svg)
+
 # BriefReady
 
-## Sign in to BriefReady
+A freelancer can promise online ordering. Can they promise delivery “soon”? BriefReady connects each requirement to the client's words, flags unanswered decisions and helps the freelancer ask for the missing details.
 
-Start the server using the steps below and open its address. Signed-out visitors see Sign in. Select Create account to register. Existing sessions open the workspace directly. Sign out to return to the login page. To test a fresh visit, use a private browser window. The server checks the session before serving the workspace and again before returning private data.
+**[Open the website](https://briefready-b1uj.onrender.com/)** · **[Get the judge ZIP](downloads/BriefReady-Judges.zip?raw=true)** · [Extension source](extension/) · [Developer guide](docs/DEVELOPMENT.md)
 
-The included BriefReady.html is a shortcut to the default local server on port 8000. It requires that server to be running. On another device, open the actual server address in your browser. The previous offline demo is no longer used.
+## Start here
 
-## Create a draft
+| What you want to try | How to start |
+| --- | --- |
+| **An offline walkthrough** | Extract the judge ZIP and double-click **START-HERE.html**. Choose **Review the brief**, then **Choose questions**. No account or mailbox is needed. |
+| **The website** | [Open BriefReady](https://briefready-b1uj.onrender.com/), sign in or choose **Create account**, then follow the example below. |
+| **The browser extension** | [Install on desktop Chrome or Edge](#install-the-extension). Start with **Try a sample** to keep personal email out of the demo. |
 
-Paste a client message or choose Website design, Mobile app or Brand identity. Click Generate brief or press Ctrl+Enter on Windows or Command+Enter on macOS. Signed-in users can generate a local draft without an AI key.
+> **For organizers** · Share the original ZIP directly with judges who cannot access this repository. Keep the folder structure intact. The offline guide uses the website’s local analysis and the extension’s reply function. The live workspace requires internet access and a BriefReady account.
 
-- The original request remains visible. Select a supporting quote to highlight its first exact match. The copy and save actions check literal quote matches. Check the meaning yourself, especially where the same words appear more than once.
-- Edit the title and any row directly. Use the section names to jump, + Add to insert a row and × to remove it. For confirmed requirements or unclear wording, include an exact source excerpt.
-- The deliverables checklist is proposed and unconfirmed. Checking an item only records progress. Copy brief captures the latest edits and progress. Copy questions captures only the current client questions. If automatic copying is blocked, select the text in the copy window and use the system copy command.
-- Edit request starts a new review from the original. Regenerating replaces the draft. Copy or save edits before starting over.
-- Use Save brief, then open Saved briefs in the header to retrieve it. When a request reports an expired session, the browser attempts to hold unsaved changes in this tab for the same account until sign-in. Save your work regularly.
+## Walk through the website
 
-Local analysis uses English rules for common project types. It can overlook implied scope, names, unusual wording, multilingual requests and conflicts. Individual passages longer than 1,000 characters need manual review. Use up to 12,000 characters per request and 40 items per section. Local review sends no request text to an AI service. When signed in with Gemini configured, Generate brief uses the server's structured analysis. A provider error produces a labeled local draft. Always confirm the output before agreeing to scope.
+Paste this fictional message into **Client request**.
 
-## Files in this update
+> I need a modern website for my bakery with online ordering. I want it ready soon.
 
-- `frontend/login.html` and `frontend/static/login.js` provide sign-in and account creation. The two pages share `frontend/static/session.js`.
-- `frontend/index.html` provides the composer and editable review.
-- `frontend/static/app.js` handles editing, evidence, copying, session expiry and sign-out.
-- `frontend/static/review.js` analyzes source text locally and proposes checklist items.
-- `frontend/static/review.css` styles the responsive workspace in both themes.
-- `frontend/static/project-tools.js` supports PDF export and project tools.
-- `frontend/tests/review.test.js` tests the local review. With Node.js 18 or later, run `node --test frontend/tests/review.test.js` on either OS. Node.js is optional and is only needed to run this test file.
-- `tools/build_standalone.py` writes an HTML shortcut. Set the BASE_URL environment variable for that command to build a shortcut for another server address.
-- `README.md` contains the setup and verification steps. The existing Python dependencies in requirements.txt and the database schema are unchanged.
+1. **Generate brief.** The editor opens next to the original request. Look for **Local draft** or **Gemini draft** to see which analysis ran.
+2. **Verify the evidence.** Click the quote “online ordering” under confirmed requirements. BriefReady highlights the words in the original message.
+3. **Resolve ambiguity.** Look for “modern” and “soon”. Ask for a design reference and a concrete date. Budget and payment method are still open.
+4. **Edit the plan.** Rename the brief, change a question and check one proposed deliverable. Checking a task tracks progress. Client approval is a separate decision.
+5. **Save and reopen.** Select **Save brief**, then **New request**. Open **Saved briefs** using the history icon and select your title. Check that your edits survived.
+6. **Compare the outputs.** Use **Copy brief** for private notes. Use **Copy questions** for a list to review. With the extension installed, try the private PDF and the selective reply below.
 
-## Server setup
+### What the sample demonstrates
 
-One FastAPI server serves the HTML, CSS, JavaScript and JSON API. Python 3.11 or 3.12 recommended. Extract the ZIP, open a terminal in BriefReady (the directory containing requirements.txt) and run these commands. Copy the example only on first install. Keep your actual .env private.
+| Client wording | How to interpret it | What to ask or do |
+| --- | --- | --- |
+| “online ordering” | A confirmed feature | Include it in the proposed checklist. |
+| “modern” | A preference with no design reference | Can you share a site you like? |
+| “soon” | A deadline has yet to be agreed | What date do you need the site ready by? |
+| No payment method specified | An open decision | How should customers pay? |
 
-## macOS
+These are examples. The precise draft depends on the analysis mode and your edits.
 
-    python3 -m venv .venv
-    .venv/bin/python -m pip install -r requirements.txt
-    cp -n .env.example .env
-    .venv/bin/python -m pytest -q
-    .venv/bin/python -m uvicorn backend.app.main:app --reload
+## Install the extension
 
-## Windows 11 PowerShell
+Use a desktop browser that permits unpacked extensions. This is a test build distributed directly from the repository.
 
-    py -3.12 -m venv .venv
-    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-    if (!(Test-Path .env)) { Copy-Item .env.example .env }
-    .\.venv\Scripts\python.exe -m pytest -q
-    .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload
+1. Download **[BriefReady-Judges.zip](downloads/BriefReady-Judges.zip?raw=true)** and extract it. If you already cloned this repository, use its **extension** folder.
+2. In a new tab, type `chrome://extensions` in Chrome or `edge://extensions` in Edge.
+3. Turn on **Developer mode** and select **Load unpacked**.
+4. Select the **extension** folder containing [manifest.json](extension/manifest.json). Pin **BriefReady** from the Extensions menu. Keep the extracted folder on disk.
 
-Open http://127.0.0.1:8000 exactly. If changing host or port update BASE_URL too. Stop with Ctrl+C. On subsequent runs use only the last command. Local API docs at /docs and readiness response at /health. Create separate environments on each OS.
+### Make a brief from the toolbar
 
-## Project assistant, replies, translation and freelancer PDF
+| Step | Action | What to expect |
+| --- | --- | --- |
+| 01 · Choose | Click BriefReady and **Try a sample**. Alternatively open one Gmail or Outlook message and choose **Read open email**, highlight a passage and choose **Read selected text**, or use **Paste text**. | An editable preview appears. No real email is needed for the sample. |
+| 02 · Review | Remove private details. Click **Open in BriefReady**. | A new tab opens on the Render workspace. You can sign in there. |
+| 03 · Insert | Click **Insert email** within ten minutes, then **Generate brief**. | Your reviewed text enters an empty request. Existing work stays intact. |
+| 04 · Keep | Edit and **Save brief**. With the brief open, click the extension and choose **Download private PDF**. | Your browser downloads `freelancer-brief.pdf`. Keep it private. |
+| 05 · Reply | Choose **Read questions**. Select one safe question, check the preview, then **Copy reply**. | The reply contains a greeting, the selected question and a closing. Nothing is sent automatically. |
 
-1. Sign in and paste a client message. Open Project assistant → Check gaps to preview suggestions, or use Generate brief to start an editable brief directly.
-2. Ask privately uses the open brief, the most recent six conversation turns and your message. It can suggest questions for review. Chat is temporary. The assistant has no tools to browse other projects, contact clients, read your API key or operate the account. Review suggested changes before applying them.
-3. Choose Add client reply only for actual client text. Paste the exact reply and click Review reply. Check proposed items and choose which earlier gaps, ambiguous phrases and questions have been resolved. Removals are opt-in. Apply to brief updates the working copy. Save brief persists the edits and the source record. Saved replies are append-only. The maximum is 16 replies with 4,000 characters each. Click a quote to find its first exact match in the original request or replies. Matching text does not prove the interpretation is correct.
-4. Freelancer PDF downloads a private working document containing scope, evidence, open decisions, a suggested work plan, questions and the full client record. It uses the current edited draft, so there is no need to save first. For unsupported fonts, choose Save as PDF in the browser print dialog. Check glyphs and install suitable fonts for your language. To contact clients, use Contact client instead. Only selected questions are included.
-5. Translate appears beside the request and in the editor. Choose a preferred target language. Preview the result before applying. In the composer, this creates a reading copy under the original. In the editor, it also replaces the editable title, notes, proposals and questions. Keep a copy of custom edits before applying. Original quotes and client replies remain unchanged. Save the brief to persist changes. The browser remembers the last successful target per account. Language-specific output from AI can still contain errors.
+**Privacy check** · Paste the reply into a blank note. Verify that unchecked questions, internal notes and the full request are absent. Read every selected question for sensitive wording before sharing. The extension never adds the private PDF to a message.
 
-### Provider setup
+## How the algorithm works
 
-Set GEMINI_API_KEY privately in .env and restart the server to enable generative AI. Never paste a key into the client request, assistant or public code. Use GEMINI_MODEL to choose a compatible model. Gemini requests send relevant project text to Google. Remove secrets and obtain permission before submitting confidential client material. A configured key is not a guarantee of provider access, billing or quota.
+```mermaid
+flowchart TD
+  A["Paste a request or choose an example"] --> D["Review the request"]
+  B["Read one email or selected text"] --> C["Preview and remove private details"]
+  C -->|Insert email| D
+  D -->|Generate brief| E["Run local analysis in the browser"]
+  E --> F{"Gemini enabled?"}
+  F -->|Yes| G["FastAPI checks the generated structure and source quotes"]
+  F -->|No| H["Use local suggestions"]
+  G -->|Invalid or unavailable| H
+  G -->|Verified| I["Review scope, decisions, tasks and questions"]
+  H --> I
+  I --> J["Save the brief or download a private PDF"]
+  I --> K["Select client questions"]
+  K --> L["Preview reply and copy for manual sending"]
+```
 
-Without a key, the conversation assistant uses separate, limited English keyword rules. Its suggestions can differ from the in-browser draft. Rules can overlook details or flag an answered question. They cannot handle general conversation or validate client statements. Browser translation uses the built-in Translator API for available pairs. Choose the source language yourself and allow language pack downloads. Availability depends on your browser and device. Gemini mode detects the input automatically. No translation engine is guaranteed to support every language.
+- [Local analysis](frontend/static/review.js) recognizes project types, matches wording against rules and proposes missing decisions. The browser keeps an editable draft.
+- [Optional Gemini analysis](backend/app/analysis.py) runs through FastAPI when configured. Source quotes in confirmed and unclear items must appear in the supplied text. The freelancer still checks meaning and scope.
+- [Authentication and history](backend/app/main.py) associate saved briefs with the signed-in account. The current server uses SQLite. A temporary host can lose local records on restart. Use synthetic data for judging and keep a private export.
+- [Extension handoff](extension/worker.js) keeps the reviewed text in temporary browser session storage, scoped to the new tab. [Reply preparation](extension/capture.js) reads the question fields separately.
 
-### Tests and files
+## If something gets in the way
 
-Use the macOS or Windows commands above. No new Python dependencies. Run python -m pytest -q from the activated environment. The automated tests use a separate database and simulate Gemini and SMTP responses. For a manual check, try a new website request and a client reply confirming a page count. Verify that the exact reply appears after Save and reopen. Check the PDF and confirm that Contact client excludes the internal notes. Test translation with non-sensitive sample text.
+| Symptom | Next step |
+| --- | --- |
+| Loading takes a while | The hosted server may be waking up. Try the offline example while you wait. |
+| Browser blocks extensions | Use the website and paste the example. On managed devices, follow the administrator's policy. |
+| **Read open email** cannot isolate one message | Select just the request on the page, or use **Paste text**. |
+| **Insert email** is missing | Return to the new tab from the extension. Start another import if ten minutes have passed. |
+| The PDF button fails | Open the saved or generated brief, close any dialog and use the extension’s **Download private PDF**. |
 
-Updated files are backend/app/analysis.py, backend/app/main.py, backend/tests/test_app.py, frontend/index.html, frontend/static/app.js, .env.example and README.md. Added files are backend/app/assistant.py, backend/app/handoff.py, backend/tests/test_assistant.py, frontend/static/project-tools.js and frontend/static/tools.css. Existing database rows remain compatible. The additional reply and translation fields are stored inside the existing per-user brief JSON.
+## Run locally
 
-## Two-minute walkthrough
+From the repository root, use Python 3.12 and Node.js 20 or newer for the JavaScript tests.
 
-1. Open the home page in a private window. Sign in or create an account. Choose the website icon and Generate brief.
-2. Confirm that the website is the stated requirement and “modern” and “quickly” are open phrases. Check that the questions cover pages, visitor actions, content, budget and timing.
-3. Change a note and one client question, check one proposed item, then paste Copy brief into a text editor. Look for the changes, a checked box and the original request. Paste Copy questions separately and verify that the private notes and original are absent.
-4. Try replacing an exact quote with unrelated wording. Copy brief should identify the invalid quote. Restore the quote before continuing.
-5. Save, start a new brief and reopen it from Saved briefs. Verify your changes and the original message. Sign out and use a different account to check isolation. The automated backend tests use a temporary database.
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m uvicorn backend.app.main:app --reload
+```
 
-## Live analysis and identity
+Open [the local workspace](http://127.0.0.1:8000/). A local account belongs to that server. The packaged extension points to the hosted workspace by default.
 
-Edit .env, then restart. Set GEMINI_API_KEY and a GEMINI_MODEL available to your project with structured response support. Set GEMINI_MODEL to a model available to your Google account that supports structured output. Existing .env choices take precedence over the default. With a key and an authenticated account, Generate brief sends the original request to Google, including examples. Review consent and remove sensitive data. Errors leave input intact. Use manual mode if the service fails.
+```sh
+.venv/bin/python -m pytest -q backend/tests
+node --test extension/tests/extension.test.js frontend/tests/review.test.js
+python3 tools/package_extension.py
+```
 
-Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET and/or GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET. Register callback URLs at the provider using BASE_URL followed by /oauth/google/callback or /oauth/github/callback. Use a separate provider registration per environment. Configured providers appear on the login screen. Verified provider emails only. Matching email addresses are never automatically linked. Test with separate emails. Local password registration does not verify email ownership or offer account recovery.
-
-## Chrome extension
-
-Open chrome://extensions, enable Developer mode, choose Load unpacked and select extension/. Select ordinary webpage text, click BriefReady and then Open selection in BriefReady. Sign in if needed. Review before analysis. No persistent host access. Selection travels in a URL fragment (potentially visible in browser history) and temporarily in tab session storage. Avoid secrets. Restricted pages, form controls and embedded frames may not work. For hosting, change base in extension/popup.js to your HTTPS origin with trailing slash and reload the extension.
-
-## Deployment
-
-Use a single Docker instance behind HTTPS with a persistent writable volume mounted at /app/data (UID 10001). Build with docker build -t briefready . and expose container port 8000. Configure secrets through your host, never bake them into images. Set APP_ENV=production, BASE_URL to the exact public HTTPS origin, and SESSION_SECRET to a random value generated with python -c "import secrets; print(secrets.token_urlsafe(48))". Add Gemini and OAuth settings as needed. Set FORWARDED_ALLOW_IPS to trusted proxy IPs only. Preserve Host and forward HTTPS scheme. Check /health, browser login, provider callbacks, analysis and persistence after restart. Do not scale out with local SQLite or in-memory rate limits.
-
-Before public use, configure proxy body and rate limits, backup and retention policies, email verification and recovery, abuse controls and monitoring. Review dependency versions and test real credentials with non-sensitive requests. Database contents are plaintext except password hashes and session token digests. No public hosting is provisioned.
-
-## Files changed from Module 1
-
-- backend/app/main.py — routing, OAuth, sessions, rate limits, CSRF origin and custom header checks, SQLite ownership and history
-- backend/app/analysis.py — Gemini request, structured validation, sample and evidence checks
-- backend/tests/test_app.py — isolated integration tests
-- frontend/index.html, frontend/static/styles.css, frontend/static/app.js — composer, account forms, editor and clipboard
-- extension/manifest.json, extension/popup.html, extension/popup.js, extension/README.md — selected text capture
-- requirements.txt, .env.example, README.md, Dockerfile, .dockerignore — setup and deployment
-
-
-## Contact client
-
-Open a brief and expand Contact client → Send to client. Choose a channel, uncheck anything that should stay private, or type a new question and click + Add. Adding a question edits the brief. Save it if you want to keep the edit. Selections are temporary and reset when you edit the question list in the editor or reopen the brief. Blank lines are skipped. Only the checked questions are used as the outgoing content.
-
-- Email supports plain text and PDF. Enter an address for a draft or direct send.
-- WhatsApp opens a text draft. Supply a phone number with country code or choose the recipient in WhatsApp.
-- Messages copies the selected text and asks the browser to open an SMS app. Paste the text into the conversation.
-- LinkedIn and X copy the text and open private messaging. Select the client and paste. No public post is created.
-- Telegram accepts a username to open a draft. Leave it blank to copy the text and open Telegram Web.
-
-Check the recipient before sending. No chat is sent automatically. Browser permissions, sign-in, pop-up settings and installed apps can affect handoff. For links over 1,900 characters BriefReady copies the text for manual pasting instead. Prefilled links can appear in browser history. For confidential questions use Copy text and open the app separately.
-
-Files for this change are frontend/index.html, frontend/static/styles.css, frontend/static/app.js, frontend/static/contact.js and README.md. No new runtime dependencies. Run the existing server and refresh. To check locally, use the website example, uncheck all but one question and use Copy text. Verify the clipboard contains just the checked question. Then try Email → PDF attachment → Download PDF. The existing API tests still run with python -m pytest -q.
-
-## Email settings
-Select Email and choose Plain text or PDF attachment. Open email draft uses your device's default mail app. For a manual PDF, download the file and attach it yourself. Text is recommended for characters the PDF font cannot display.
-
-Optional direct sending requires an SMTP provider supporting implicit TLS on port 465. In your private .env add MAIL_OWNER_ID (your numeric account ID shown in the dialog), SMTP_HOST (server name), SMTP_EMAIL (your sender address and login) and SMTP_PASSWORD (provider app password). Restart the server. Only this account can send directly. Review and confirm the recipient before sending. Provider acceptance does not guarantee inbox delivery. Never share .env. Clear the owner configuration before replacing the database.
-
-Changed files include backend/app/main.py, backend/app/delivery.py, backend/tests/test_delivery.py, frontend/index.html, frontend/static/app.js, frontend/static/styles.css, requirements.txt, .env.example and README.md. Run python -m pip install -r requirements.txt and python -m pytest -q in the activated environment. Tests mock SMTP.
-
-
-## Password visibility and signup
-
-Select the eye icon on Login or Sign up to reveal or hide the password. Switching modes, leaving the tab or submitting the form hides it again. New accounts require 8–128 characters, an uppercase first letter, at least one decimal digit and at least one punctuation mark or symbol. Spaces do not count as special characters. Existing accounts can keep their current passwords.
-
-Changed files for this update are frontend/index.html, frontend/static/app.js, frontend/static/styles.css, backend/app/main.py, backend/tests/test_app.py and README.md. No new packages or database changes. Run python -m pytest -q in the activated environment. To check in the browser, open Create account and try a missing number, missing special character, lowercase start and fewer than eight characters. Confirm the checklist updates, then toggle visibility and switch back to login.
-
-## Profile logo and appearance
-
-Click your circular picture in the header to open Profile & settings and see your full email. Without an uploaded picture, the avatar shows the first letter or number in your email. Upload, replace or remove a PNG, JPEG or WebP logo up to 5 MB. Square artwork with padding works best in the circular avatar. The browser resizes the artwork to 160 × 160 pixels. The server stores a PNG in the account_settings table. Your original file and filename stay on your device. Only the signed-in user can fetch their own logo. Client messages and PDFs do not include it.
-
-Use the sun or moon button in the header to switch themes. The profile dialog only shows account and picture controls. The signed-out choice stays in this browser and is the default until you choose a theme on your account. The initial default is dark. A signed-in selection is saved automatically and follows you to other browsers on this server.
-
-The supplied BriefReady wordmark is included unchanged at frontend/static/briefready.png and extension/briefready.png. frontend/static/briefready-icon.svg frames the document symbol from that same image for the browser tab. Sign-in, signup, the workspace header and extension/popup.html use the same image in both modes.
-
-The update changes frontend/index.html, frontend/static/app.js, frontend/static/profile.js, frontend/static/styles.css, backend/app/main.py, backend/tests/test_app.py, requirements.txt and README.md. Pillow is explicitly listed for PNG encoding. Install dependencies and start with the commands above. Startup adds the account_settings table if missing. Preserve your own .env and data/briefready.db when upgrading.
-
-Run python -m pytest -q in the activated environment to test authentication, theme persistence, logo storage, validation and account isolation. In the browser, switch themes while editing a draft, reopen the page after saving, and confirm your logo and chosen appearance persist. Remove the custom picture to restore your initial.
-
-## Compact header and logo
-
-The logo blends directly into the page. In light mode, the white lettering is displayed in a dark shade to keep it legible. The original PNG is unchanged. Your email is visible inside Profile & settings only, accessed by selecting the avatar.
-
-This update changes frontend/index.html, frontend/static/styles.css, frontend/static/profile.js, extension/popup.html and README.md. There are no new dependencies or database changes. For an existing installation, refresh the site after updating these files. If using the extension, reload it in Chrome. See the commands above for a new installation. Check both themes at the login screen and in the workspace, then upload and remove a profile picture.
+[Setup, Windows instructions and optional services](docs/DEVELOPMENT.md) · [Extension permissions and local configuration](extension/README.md) · [Server tests](backend/tests/)

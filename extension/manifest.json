@@ -1,13 +1,30 @@
 {
   "manifest_version": 3,
   "name": "BriefReady",
-  "version": "1.0.0",
-  "permissions": [
-    "activeTab",
-    "scripting"
-  ],
+  "version": "1.2.0",
+  "icons": {
+    "16": "icons/briefready-16.png",
+    "32": "icons/briefready-32.png",
+    "48": "icons/briefready-48.png",
+    "128": "icons/briefready-128.png"
+  },
+  "minimum_chrome_version": "120",
+  "description": "Review a selected request or an open email, make a private brief in BriefReady, and prepare a client reply.",
+  "permissions": ["activeTab", "scripting", "storage", "alarms"],
+  "background": { "service_worker": "worker.js" },
+  "content_scripts": [{
+    "matches": ["https://briefready-b1uj.onrender.com/*"],
+    "js": ["workspace.js"],
+    "css": ["workspace.css"],
+    "run_at": "document_idle"
+  }, {
+    "matches": ["https://briefready-b1uj.onrender.com/*"],
+    "js": ["pdf-fallback.js"],
+    "world": "MAIN",
+    "run_at": "document_idle"
+  }],
   "action": {
-    "default_title": "Send selection to BriefReady",
+    "default_title": "BriefReady",
     "default_popup": "popup.html"
   }
 }

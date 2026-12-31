@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 264" role="img" aria-labelledby="title description">
+  <title id="title">BriefReady · One request, two outputs</title>
+  <desc id="description">A bakery wants a website soon. The freelancer keeps the scope and PDF. The client gets only a reviewed question about the date.</desc>
+  <defs>
+    <radialGradient id="red" cx="55%" cy="-14%" r="108%">
+      <stop stop-color="#441225"/><stop offset=".73" stop-color="#101017"/>
+    </radialGradient>
+    <linearGradient id="lines"><stop stop-color="#eb234b"/><stop offset="1" stop-color="#ff94aa"/></linearGradient>
+  </defs>
+  <rect width="1120" height="264" rx="22" fill="url(#red)"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#fff">
+    <text x="45" y="72" font-weight="bold" font-size="49" font-style="italic" letter-spacing="-2">Brief<tspan fill="#ff3156">Ready</tspan></text>
+    <text x="47" y="126" font-size="15" fill="#ff91a5" letter-spacing="2" font-weight="bold">CLIENT REQUEST</text>
+    <text x="44" y="167" font-size="27" font-weight="bold">“I need a bakery website</text>
+    <text x="47" y="201" font-size="27" font-weight="bold">with online ordering <tspan fill="#ff89a3">soon.</tspan>”</text>
+    <g fill="none" stroke="url(#lines)" stroke-width="2">
+      <path d="M412 157H473Q489 157 489 141V91Q489 75 505 75H551"/>
+      <path d="M412 157H473Q489 157 489 173V176Q489 192 505 192H551"/>
+    </g>
+    <circle cx="412" cy="157" r="5" fill="#ff5574"/>
+    <path d="m544 68 8 7-8 7m0 103 8 7-8 7" fill="none" stroke="#ff94aa" stroke-width="2.5"/>
+    <rect x="571" y="27" width="517" height="93" rx="14" fill="#191922" stroke="#403749"/>
+    <rect x="571" y="144" width="517" height="93" rx="14" fill="#23151e" stroke="#653144"/>
+    <g fill="none" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+      <g stroke="#ede5ef"><rect x="600" y="68" width="24" height="19" rx="4"/><path d="M605 68v-6a7 7 0 0 1 14 0v6m-7 8v4"/></g>
+      <g stroke="#ff8ba3"><rect x="598" y="179" width="28" height="22" rx="4"/><path d="m599 181 13 10 13-10"/></g>
+    </g>
+    <g font-size="15" font-weight="bold" letter-spacing="1.5">
+      <text x="649" y="62" fill="#c0bed3">FREELANCER  /  PRIVATE</text>
+      <text x="649" y="179" fill="#ff8ba3">CLIENT  /  AFTER REVIEW</text>
+    </g>
+    <g font-size="22">
+      <text x="649" y="94">Scope, evidence, checklist and PDF</text>
+      <text x="649" y="211">What date should we plan for delivery?</text>
+    </g>
+  </g>
+</svg>

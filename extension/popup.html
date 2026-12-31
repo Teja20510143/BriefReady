@@ -1,6 +1,77 @@
 <!doctype html>
-<meta charset="utf-8"><title>BriefReady</title>
-<body style="background:#16161b;color:white;width:250px;padding:15px">
-<img src="briefready.png" width="200" style="display:block;margin:auto;mix-blend-mode:screen" alt="BriefReady">
-<p>Open the selected text as a new request. Analysis is a separate step.</p>
-<button>Open selection in BriefReady</button><p id="msg"></p><script src="popup.js"></script></body>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>BriefReady</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="config.js" defer></script>
+  <script src="capture.js" defer></script>
+  <script src="pdf-fallback.js" defer></script>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header>
+    <img src="briefready.png" width="153" height="51" alt="BriefReady">
+    <span id="origin">Current tab</span>
+  </header>
+  <main>
+    <section id="start">
+      <h1>Import a request</h1>
+      <p id="notice">Choose what BriefReady may read from this tab. You can edit the text before sharing it.</p>
+      <button id="message" class="primary" hidden>
+        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+        Read open email
+      </button>
+      <button id="selection" disabled>
+        <svg viewBox="0 0 24 24"><path d="M5 7V4h14v3M12 4v16m-4 0h8M3 11v6m18-6v6"/></svg>
+        Read selected text
+      </button>
+      <div class="quick">
+        <h2>Try it without an inbox</h2>
+        <p>Start with a fictional bakery project or paste your own request. Neither option reads this tab.</p>
+        <div class="quick-actions">
+          <button id="sample" disabled>Try a sample</button>
+          <button id="paste" disabled>Paste text</button>
+        </div>
+      </div>
+    </section>
+    <section id="preview" hidden>
+      <h1><label for="request">Review your request</label></h1>
+      <p id="reviewHint">Remove signatures, private details and old replies.</p>
+      <textarea id="request" maxlength="12000" dir="auto" spellcheck="false" autocomplete="off"></textarea>
+      <div class="row"><button class="link" id="discard">Discard</button><span id="count"></span></div>
+      <button class="primary" id="open">Open in BriefReady <span aria-hidden="true">→</span></button>
+      <p class="detail">In the new tab, sign in or create an account. Choose <b>Insert email</b> within 10 minutes, then <b>Generate brief</b>. Analysis may use Gemini.</p>
+    </section>
+    <section id="client" hidden>
+      <h1>Private freelancer copy</h1>
+      <p>Download the open brief and original request directly on this device. Keep this copy private.</p>
+      <button class="primary" id="download">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>
+        Download private PDF
+      </button>
+      <h2>Prepare a client reply</h2>
+      <p>Read only the clarification questions. If the contact window is open, only checked questions are used.</p>
+      <button id="read">Read questions</button>
+      <button id="sampleWorkspace" class="link" disabled>Try a sample in a new tab →</button>
+    </section>
+    <section id="draft" hidden>
+      <h1>Review client reply</h1>
+      <p>Choose only questions safe to share.</p>
+      <div id="choices" role="group" aria-label="Questions for the client"></div>
+      <label class="small" for="reply">Email preview</label>
+      <textarea id="reply" readonly spellcheck="false" placeholder="Select a question to see your email."></textarea>
+      <div class="buttons">
+        <button id="back">Back</button>
+        <button class="primary" id="copy" disabled>Copy reply</button>
+      </div>
+      <p class="detail">Paste in your email app. Add your name and verify the recipient before sending.</p>
+    </section>
+    <p id="msg" role="status" aria-live="polite"></p>
+  </main>
+  <footer>
+    <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM8.5 12l2.5 2.5 4.5-5"/></svg>
+    <span id="safety">Nothing is sent automatically</span>
+  </footer>
+</body>
+</html>

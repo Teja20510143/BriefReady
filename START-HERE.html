@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>BriefReady · Judge walkthrough</title>
+<link rel="icon" href="extension/icons/briefready-32.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f7;color:#1b1920;font:16px/1.55 system-ui,-apple-system,sans-serif}
+header{background:#101014;color:white}header div,main{width:min(1100px,92%);margin:auto}header div,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:14px}header div{min-height:80px}
+header img{width:188px;max-width:49%;mix-blend-mode:screen}a{color:#fff;text-underline-offset:5px;font-weight:600}header a{font-size:14px}
+main{padding:36px 0}h1,h2,h3,p,blockquote{margin:0}h1{font-size:clamp(32px,4vw,52px);line-height:1.14;letter-spacing:-.045em;margin-bottom:12px}
+p{color:#59565f}.lead{font-size:17px}h2{font-size:23px;letter-spacing:-.03em;margin:4px 0 16px}h3{font-size:16px}
+.columns{display:grid;grid-template-columns:1.07fr 1fr;gap:24px;margin:28px 0 20px}article{border-radius:20px;border:1px solid #e3dfe2;background:#fff;padding:clamp(19px,2.5vw,32px);box-shadow:0 7px 21px #37203505;min-width:0}
+.kicker{font-size:12px;font-weight:750;letter-spacing:.11em;text-transform:uppercase;color:#bc0c30}nav{gap:4px;background:#f1eff1;border-radius:11px;padding:4px;margin-bottom:21px}
+button{padding:11px 16px;border-radius:9px;border:1px solid transparent;cursor:pointer;color:#24212b;font:600 14px system-ui;background:#f1eff1}button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:default}nav button{flex:1;background:none;padding:9px 2px;font-size:14px;white-space:nowrap;color:#5c5660}
+nav button[aria-pressed=true]{background:white;color:#bc0c30;box-shadow:0 1px 4px #23101a19}
+:focus-visible{outline:3px solid #c30838;outline-offset:3px}.action{background:#cc0d32;color:white}.line{margin:17px 0;flex-wrap:wrap}.address{padding:10px 12px;background:#f7f6f7;border-radius:11px;gap:5px;margin:10px 0 18px}code{font-size:14px;font-weight:600;overflow-wrap:anywhere}code#address{user-select:all}#copyAddress{padding:7px 11px;background:white;border-color:#ded8dc}
+ol{list-style:none;counter-reset:step;padding:0;margin-bottom:0}li{position:relative;counter-increment:step;padding-left:40px;margin-bottom:17px}li::before{content:counter(step);position:absolute;left:0;top:0;background:#fcebef;color:#bc0c30;border-radius:50%;text-align:center;font-size:14px;line-height:28px;width:28px;font-weight:700}
+li p{font-size:15px;margin-top:3px}li:last-child{margin-bottom:0}blockquote{font-size:21px;line-height:1.48;letter-spacing:-.02em;border-left:3px solid #d9153b;padding:0 0 0 17px;margin:16px 0 20px}
+small,.note{font-size:14px;color:#625d67}small{display:block;margin-top:12px}.result{border-bottom:1px solid #ebe6e8;padding:8px 0;color:#39343b;font-size:15px}.result b{display:block;font-size:13px;color:#9f1535;margin-bottom:2px}
+label{display:flex;align-items:baseline;gap:9px;font-size:14px;margin-top:8px}input{accent-color:#c30b32;flex:none}pre{font:14px/1.45 system-ui;white-space:pre-wrap;background:#f7f6f7;border-radius:12px;padding:16px}.foot{border-top:1px solid #dedadf;padding-top:16px;font-size:14px}.foot a{color:#aa0b2b}
+@media(max-width:820px){.columns{grid-template-columns:1fr}header div{min-height:64px}header a{font-size:12px}main{padding:25px 0}nav button{font-size:12px}blockquote{font-size:19px}}
+</style>
+</head>
+<body>
+<header><div><img alt="BriefReady" src="extension/briefready.png"><a href="https://briefready-b1uj.onrender.com/" target="_blank" rel="noopener noreferrer">Open BriefReady ↗</a></div></header>
+<main>
+<h1>What does “ready soon” mean?</h1>
+<p class="lead">See how BriefReady turns a vague request into a private work plan and a question the client can answer.</p>
+<div class="columns">
+<article>
+<div class="kicker">Desktop · Chrome or Edge</div>
+<h2>Install the extension</h2>
+<nav aria-label="Browser"><button type="button" aria-pressed="true" id="chrome">Chrome</button><button type="button" aria-pressed="false" id="edge">Edge</button></nav>
+<ol>
+<li><h3>Open the extensions page</h3><p>Paste this address into a new browser tab.</p>
+<div class="line address"><code id="address">chrome://extensions</code><button id="copyAddress" type="button">Copy</button></div></li>
+<li><h3>Load the extracted folder</h3><p>Turn on <b>Developer mode</b> and choose <b>Load unpacked</b>. Select the <b>extension</b> folder beside this guide. It contains <code>manifest.json</code>.</p></li>
+<li><h3>Start without a mailbox</h3><p>Open the browser’s Extensions menu, pin <b>BriefReady</b> and click its icon. Choose <b>Try a sample</b>, then <b>Open in BriefReady</b>.</p></li>
+<li><h3>Generate a real brief</h3><p>Sign in or create a test account in the new tab. Click <b>Insert email</b> within 10 minutes, then <b>Generate brief</b>. Edit a line and choose <b>Save brief</b>.</p></li>
+</ol>
+</article>
+<article>
+<div class="kicker">Offline example · No sign-in</div>
+<h2>Try the bakery request</h2>
+<nav id="steps" aria-label="Walkthrough">
+<button aria-pressed="true">1 · Request</button>
+<button aria-pressed="false">2 · Brief</button>
+<button aria-pressed="false">3 · Reply</button>
+</nav>
+<section id="request">
+<p>From a fictional bakery owner</p>
+<blockquote id="sample">I need a modern website for my bakery with online ordering. I want it ready soon.</blockquote>
+<p>Look for the feature the client specified and the deadline they left open.</p>
+<div class="line"><button class="action" id="next">Review the brief →</button><button id="copySample">Copy sample</button></div>
+<small>This example runs the website’s local analysis in your browser. It reads no inbox and saves nothing to an account.</small>
+</section>
+<section hidden id="brief">
+<p class="note">A few results from the local draft</p>
+<div id="findings"></div>
+<div class="line"><button class="action" id="choose">Choose questions →</button></div>
+<small>Keep the original request, internal decisions and freelancer PDF private.</small>
+</section>
+<section hidden id="reply">
+<h3>Choose what the client sees</h3>
+<div id="questions"></div>
+<pre id="email" aria-live="polite"></pre>
+<button class="action" id="copyReply" disabled>Copy reply</button>
+<small>Review the text before sharing. Nothing is sent automatically.</small>
+</section>
+<p id="status" role="status" class="note"></p>
+</article>
+</div>
+<p class="foot"><b>In the live workspace</b> · With a brief open, click the extension again. Use <b>Download private PDF</b> for your own copy. For the client, choose <b>Read questions</b>, select only safe questions, then <b>Copy reply</b>. If your browser blocks installation, copy the example into <a href="https://briefready-b1uj.onrender.com/" target="_blank" rel="noopener noreferrer">the website</a> after signing in.</p>
+</main>
+<script src="frontend/static/review.js"></script>
+<script src="extension/capture.js"></script>
+<script>
+const el = id => document.getElementById(id)
+function setBrowser(name) {
+  el("address").textContent = name + "://extensions"
+  for (const browser of ["chrome","edge"]) el(browser).setAttribute("aria-pressed", String(browser === name))
+  el("copyAddress").textContent="Copy"
+}
+for (const name of ["chrome","edge"]) el(name).onclick=()=>setBrowser(name)
+if (navigator.userAgent.includes("Edg/")) setBrowser("edge")
+async function copy(from,button) {
+  try {
+    await navigator.clipboard.writeText(el(from).textContent)
+    const initial=el(button).textContent
+    el(button).textContent="Copied"
+    setTimeout(()=>el(button).textContent=initial,1400)
+  } catch {
+    const range = document.createRange()
+    range.selectNodeContents(el(from))
+    getSelection().removeAllRanges()
+    getSelection().addRange(range)
+    el(button).textContent="Ctrl/Cmd + C"
+  }
+}
+el("copyAddress").onclick=()=>copy("address","copyAddress")
+el("copySample").onclick=()=>copy("sample","copySample")
+el("copyReply").onclick=()=>copy("email","copyReply")
+const steps=Array.from(el("steps").children)
+function showPanel(index){
+  ;["request","brief","reply"].forEach((id,i)=>{
+    el(id).hidden=i!==index
+    steps[i].setAttribute("aria-pressed",String(i===index))
+  })
+}
+steps.forEach((b,i)=>b.onclick=()=>showPanel(i))
+el("next").onclick=()=>showPanel(1)
+el("choose").onclick=()=>showPanel(2)
+const draft=reviewRequest(el("sample").textContent).draft
+function finding(label,body){
+  const row=document.createElement("div"),name=document.createElement("b")
+  row.className="result"
+  name.textContent=label
+  row.append(name,body)
+  el("findings").append(row)
+}
+finding("Confirmed",draft.confirmed.map(f=>f.note).join(" · "))
+finding("Unclear",draft.unclear.map(f=>"“"+f.quote+"”").join(" and "))
+finding("Missing",draft.missing.slice(-3).join(" · "))
+finding("Proposed checklist",draft.proposed.map(f=>f.title).join(" · "))
+const choices=draft.questions.filter(q=>/date|budget|receive their orders/i.test(q))
+const checks=choices.map(q=>{
+  const label=document.createElement("label"),box=document.createElement("input")
+  box.type="checkbox"
+  box.onchange=update
+  label.append(box,q)
+  el("questions").append(label)
+  return box
+})
+function update(){
+  const text=replyText(choices.filter((q,i)=>checks[i].checked))
+  el("copyReply").disabled=!text
+  el("email").textContent=text||"Choose a question to preview the email."
+}
+update()
+</script>
+</body>
+</html>
