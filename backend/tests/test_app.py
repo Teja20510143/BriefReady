@@ -144,6 +144,41 @@ def test_project_tools(monkeypatch):
     limits.clear()
 
 
+def test_private_pdf_with_multiline_email_at_page_break():
+    from io import BytesIO
+    from pypdf import PdfReader
+    from backend.app.main import limits
+
+    # This spacing puts an empty line on a page boundary in the original renderer.
+    sentence = "Please review our requirements and contact us with questions. "
+    source = "\n\n".join((sentence * n).strip() for n in [4] * 11 + [2, 3, 1])
+    item = {"quote": "review our requirements", "note": "Request a review"}
+    data = dict(title="Project brief", source=source, draft=dict(
+        confirmed=[item] * 24, unclear=[item] * 4, missing=["Open point"] * 4,
+        proposed=[{"title": "Plan it"}] * 3, questions=["When do you need this?"] * 6))
+    limits.clear()
+    c = client()
+    assert c.post("/api/signup", json=dict(email="pdf@example.org", password="Sample-1234")).is_success
+    path = "/api/briefs/pdf"
+    system_font = c.post(path, json={**data, "title": "Project brief 📄"})
+    assert system_font.status_code == 422 and system_font.json()["detail"] == "browser_print"
+    response = c.post(path, json=data)
+    assert response.status_code == 200 and response.headers["content-type"] == "application/pdf"
+    doc = PdfReader(BytesIO(response.content))
+    assert len(doc.pages) > 2
+    pages = [page.extract_text() for page in doc.pages]
+    assert all("PRIVATE" in text for text in pages)
+    # The running header and footer are drawn before the body on every page.
+    # Strip them so a sentence spanning two pages can be checked in full.
+    bodies = [text.split(f"\n{n:02d}\n", 1)[1] for n, text in enumerate(pages, 1)]
+    joined = " ".join(" ".join(bodies).split())
+    assert joined.count("Request a review") == 28
+    assert joined.count("When do you need this?") == 6
+    assert "Suggested work plan" in joined and "Original client request" in joined
+    assert joined.split("Original client request ", 1)[1] == " ".join(source.split())
+    limits.clear()
+
+
 def test_login_page_is_the_only_signed_out_entry():
     from backend.app.main import limits
     limits.clear()

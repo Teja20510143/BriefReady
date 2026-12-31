@@ -342,7 +342,7 @@ $("applyTranslation").onclick=()=>{
 }
 languagePanel.addEventListener("close",hideTranslation)
 
-// A print view preserves scripts that the embedded PDF font cannot display.
+// Keep the private print view separate from the client question export.
 function printHandoff(data){
   const page=$("printBrief")
   page.replaceChildren()
@@ -357,7 +357,7 @@ function printHandoff(data){
       if(item.quote)node(line,"blockquote",item.quote).dir="auto"
     }
   }
-  node(page,"h2","Suggested next steps")
+  node(page,"h2","Suggested work plan")
   node(page,"p","Resolve open decisions, agree on tests for confirmed requirements and review the completed work with the client.")
   node(page,"h2","Original client request")
   node(page,"pre",data.source).dir="auto"
@@ -371,18 +371,33 @@ function printHandoff(data){
   document.body.classList.add("printing-brief")
   try{window.print()}finally{document.body.classList.remove("printing-brief");page.replaceChildren()}
 }
+function offerPrivatePrint(data){
+  if(confirm("BriefReady couldn't create the PDF. Open the print dialog and choose Save as PDF for your private copy?")){
+    printHandoff(data)
+  }
+}
 bind("downloadBrief",async()=>{
   const data=payload()
-  const res=await sessionRequest("/api/briefs/pdf",{method:"POST",headers:{"Content-Type":"application/json","X-BriefReady":"1"},body:JSON.stringify(data)})
-  if(!res.ok){
-    const detail=(await res.json()).detail
-    if(detail==="browser_print"){
-      if(confirm("This text needs system fonts. Choose Save as PDF in the print dialog to export your brief."))printHandoff(data)
-      return
-    }
-    throw Error(typeof detail==="string"?detail:"Complete the brief fields before exporting.")
+  let res
+  try{
+    res=await sessionRequest("/api/briefs/pdf",{method:"POST",headers:{"Content-Type":"application/json","X-BriefReady":"1"},body:JSON.stringify(data)})
+  }catch(error){
+    if(leaving)throw error // The sign-in flow is already handling an expired session.
+    return offerPrivatePrint(data)
   }
+  // The host can return a plain-text 500 or an HTML error page.
+  if(res.status>=500)return offerPrivatePrint(data)
+  if(!res.ok){
+    const detail=(await res.json().catch(()=>null))?.detail
+    if(detail==="browser_print")return offerPrivatePrint(data)
+    throw Error(typeof detail==="string"?detail:"Check the brief fields and try exporting again.")
+  }
+  if(res.headers.get("content-type")?.split(";")[0].trim().toLowerCase()!=="application/pdf"){
+    return offerPrivatePrint(data)
+  }
+  const file=await res.blob()
+  if(await file.slice(0,5).text()!=="%PDF-")return offerPrivatePrint(data)
   const a=document.createElement("a")
-  a.download="freelancer-brief.pdf";a.href=URL.createObjectURL(await res.blob());a.click()
+  a.download="freelancer-brief.pdf";a.href=URL.createObjectURL(file);a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 })

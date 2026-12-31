@@ -8,6 +8,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak, Table, TableStyle
+from reportlab.platypus.doctemplate import LayoutError
 from .analysis import Brief
 
 pdfmetrics.registerFont(TTFont("BriefText","Vera.ttf"))
@@ -53,10 +54,19 @@ def handoff(brief:Brief):
         chars=pdfmetrics.getFont(face).face.charToGlyph
         if any(c!="\n" and ord(c) not in chars for c in value):
             raise BrowserPrintRequired()
-        style=ParagraphStyle("line",fontName=face,fontSize=size,leading=size*1.43,
-            textColor=colors.HexColor(color),spaceBefore=before,spaceAfter=after,leftIndent=indent,
-            keepWithNext=keep,allowWidows=1,allowOrphans=1,splitLongWords=True)
-        story.append(Paragraph(escape(value).replace("\n","<br/>"),style))
+        # A run of <br/> tags at a page boundary can leave ReportLab with
+        # an empty fragment list. Let each line wrap and paginate independently.
+        rows=[(i,s) for i,s in enumerate(value.split("\n")) if s.strip()]
+        leading=size*1.43
+        for pos,(index,text) in enumerate(rows):
+            last=pos==len(rows)-1
+            # Keep single line breaks tight and use one gap between paragraphs.
+            gap=before if pos==0 else (leading if index>rows[pos-1][0]+1 else 0)
+            style=ParagraphStyle("line",fontName=face,fontSize=size,leading=leading,
+                textColor=colors.HexColor(color),spaceBefore=gap,spaceAfter=after if last else 0,
+                leftIndent=indent,keepWithNext=keep and last,allowWidows=1,allowOrphans=1,
+                splitLongWords=True)
+            story.append(Paragraph(escape(text),style))
 
     def heading(number,text):
         line(number+"   /   "+text,13,True,RED,10,6,True)
@@ -129,5 +139,9 @@ def handoff(brief:Brief):
     for n,reply in enumerate(brief.replies,1):
         line(f"Client reply {n}",10,True,RED,8,5,True)
         line(reply)
-    doc.build(story,onFirstPage=frame,onLaterPages=frame)
+    try:
+        doc.build(story,onFirstPage=frame,onLaterPages=frame)
+    except (LayoutError, IndexError) as error:
+        # Keep the fallback limited to PDF layout. No draft text in error responses.
+        raise BrowserPrintRequired() from error
     return buffer.getvalue()
