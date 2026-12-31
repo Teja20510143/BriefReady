@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "BriefReady",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "minimum_chrome_version": "120",
   "description": "Review a selected request or an open email, make a private brief in BriefReady, and prepare a client reply.",
   "permissions": ["activeTab", "scripting", "storage", "alarms"],
@@ -10,6 +10,11 @@
     "matches": ["https://briefready-b1uj.onrender.com/*"],
     "js": ["workspace.js"],
     "css": ["workspace.css"],
+    "run_at": "document_idle"
+  }, {
+    "matches": ["https://briefready-b1uj.onrender.com/*"],
+    "js": ["pdf-fallback.js"],
+    "world": "MAIN",
     "run_at": "document_idle"
   }],
   "action": {

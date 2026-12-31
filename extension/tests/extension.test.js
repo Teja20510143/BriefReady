@@ -14,13 +14,106 @@ test("MV3 only runs persistently on the workspace, with no mailbox or send permi
   const manifest = JSON.parse(src("manifest.json"))
   assert.equal(manifest.manifest_version, 3)
   assert.deepEqual(manifest.permissions.sort(), ["activeTab","alarms","scripting","storage"])
-  assert.deepEqual(manifest.content_scripts.flatMap(c => c.matches), [site + "/*"])
+  for (const script of manifest.content_scripts) {
+    assert.deepEqual(script.matches, [site + "/*"])
+    assert.ok(!script.all_frames)
+  }
+  assert.deepEqual(manifest.content_scripts.map(c=>[c.world || "ISOLATED", ...c.js]),
+    [["ISOLATED","workspace.js"],["MAIN","pdf-fallback.js"]])
   assert.equal(manifest.host_permissions, undefined)
   assert.equal(manifest.externally_connectable, undefined)
   assert.equal(vm.runInNewContext(config + "\nWORKSPACE"), site)
   assert.equal(vm.runInNewContext(config + "\nLIMIT"), 12000)
-  for (const file of ["worker.js","workspace.js","capture.js","popup.js"]) {
+  for (const file of ["worker.js","workspace.js","capture.js","popup.js","pdf-fallback.js"]) {
     assert.doesNotMatch(src(file), /fetch\(|XMLHttpRequest|innerHTML|mailto:|#capture=|storage\.(sync|local)/)
+  }
+})
+
+function legacyEditor({approve=true, updated=false} = {}) {
+  let click, listener, timer, section = {}
+  const events = []
+  const button = {onclick(){}, addEventListener(event, fn, capturePhase){
+    assert.equal(event,"click")
+    assert.equal(capturePhase,true)
+    click = fn
+  }}
+  const status = {textContent:""}
+  const document = {
+    body:{hidden:false},
+    getElementById:id=>({downloadBrief:button, status, printBrief:{}})[id],
+    querySelector:s=>s.includes("#section-confirmed") ? section : null
+  }
+  class MutationObserver {
+    constructor(fn){listener=fn}
+    observe(){}
+    disconnect(){listener=null}
+  }
+  const window = {
+    notify:text=>status.textContent=text,
+    confirm:text=>{assert.match(text,/Save as PDF/); events.push("offer"); return approve},
+    payload:()=>{events.push("payload");return {title:"Private edit"}},
+    printHandoff:data=>{assert.equal(data.title,"Private edit");events.push("print")}
+  }
+  window.top=window
+  if (updated) window.offerPrivatePrint=()=>{}
+  vm.runInNewContext(src("pdf-fallback.js"), {window,document,location:new URL(site),
+    MutationObserver, setTimeout:fn=>{timer=fn},clearTimeout:()=>{timer=null}})
+  return {
+    events, button, status, document,
+    watching:()=>!!listener, switchBrief:()=>{section={}}, expire:()=>timer?.(),
+    start(isTrusted=true) {
+      click?.({isTrusted})
+      button.disabled=true
+      listener?.([{target:button}])
+    },
+    finish(message) {
+      const changes=[{target:button}]
+      if (message!==undefined) {
+        status.textContent=message
+        changes.push({target:status})
+      }
+      button.disabled=false
+      listener?.(changes)
+    }
+  }
+}
+const plainError = `Unexpected token 'I', "Internal S"... is not valid JSON`
+test("the legacy PDF button offers one private preview for a plain-text server error", () => {
+  const page=legacyEditor()
+  page.start()
+  assert.deepEqual(page.events,[])
+  page.finish(plainError)
+  assert.deepEqual(page.events,["offer","payload","print"])
+  assert.equal(page.status.textContent,"")
+  assert.equal(page.watching(),false)
+  page.finish(plainError)
+  assert.equal(page.events.length,3)
+  const cancel=legacyEditor({approve:false})
+  cancel.start()
+  cancel.finish(plainError)
+  assert.deepEqual(cancel.events,["offer"])
+})
+test("successful downloads, stale errors, invalid quotes and sign-in keep their usual behavior", () => {
+  for (const text of [undefined, "Check the highlighted source quote.", "Please sign in again."]) {
+    const page=legacyEditor()
+    page.status.textContent=plainError
+    page.start()
+    page.finish(text)
+    assert.deepEqual(page.events,[])
+    assert.equal(page.status.textContent,text ?? plainError)
+    assert.equal(page.watching(),false)
+  }
+})
+test("no fallback for another brief, a hidden page, a synthetic click or a newer editor", () => {
+  for (const action of ["switch","hidden","synthetic","updated","timeout"]) {
+    const page=legacyEditor({updated:action==="updated"})
+    page.start(action!=="synthetic")
+    if(action==="switch")page.switchBrief()
+    if(action==="hidden")page.document.hidden=true
+    if(action==="timeout")page.expire()
+    page.finish(plainError)
+    assert.deepEqual(page.events,[])
+    assert.equal(page.watching(),false)
   }
 })
 

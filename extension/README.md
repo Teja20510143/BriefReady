@@ -6,7 +6,7 @@
 2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge. Turn on **Developer mode**.
 3. Click **Load unpacked**. Select the folder that contains `manifest.json`. Pin BriefReady for easy access. Disable an older copy if necessary.
 
-Use Chrome 120+ or a current Chromium-based Edge. If installing 1.1.1 from a new folder, disable the previous copy before loading the new one. Keep your open brief tab in place. The PDF action works without reloading that tab.
+Use Chrome 120+ or a current Chromium-based Edge. Disable any older copy before loading a new folder. If you already have an unsaved brief open, use the extension's **Save private PDF** right away. Save your work before refreshing. The **Freelancer PDF** fallback runs on tabs opened or reloaded after installing 1.1.2.
 
 ## Try a sample first
 
@@ -15,19 +15,19 @@ Use Chrome 120+ or a current Chromium-based Edge. If installing 1.1.1 from a new
 3. Edit the preview. Remove names, contact details, old replies, secrets and any information you cannot share. Choose **Discard** to cancel or **Open in BriefReady** to continue.
 4. Sign in on [BriefReady on Render](https://briefready-b1uj.onrender.com/) if prompted. Confirm the correct account. Click **Insert email** within ten minutes in that tab. An existing request is never overwritten.
 5. Review the text and the analysis notice. **Generate brief** runs the existing site workflow. Check the result and correct the questions. **Save brief** stores the brief in your account.
-6. With a generated or saved brief open on Render, close any dialogs. Open the extension and click **Save private PDF**. Choose **Save as PDF** as the destination, check the preview and click **Save**. Keep the file private.
+6. With a generated or saved brief open on Render, close any dialogs. Click **Freelancer PDF**. If the server returns the known error, click **OK** to open print preview. To go straight to print preview, use **Save private PDF** in the extension. Choose **Save as PDF** as the destination, check the preview and click **Save**. Keep the file private.
 7. To prepare a reply, open the extension on the same brief and click **Read questions**. Only the question fields are used. If the site's contact dialog is open, the extension offers only the questions checked there.
 8. Select each question you want to share. Review the whole reply for confidential information, including anything in generated questions. Click **Copy reply** and paste into your original mail thread. Add your name, verify the recipient and send it yourself. The extension has no send action.
 
 ## Privacy and limits
 
+- **Freelancer PDF** still uses the website's usual server request. On the older Render editor, the extension checks for a PDF error when that button becomes available again. It offers a print preview only for recognized export errors on the same open brief. It never retries the upload. The fallback stays inactive on versions of BriefReady with their own print fallback.
 - **Save private PDF** uses the site's existing print view in the open tab. It works independently of the site's **Freelancer PDF** server request. The print view includes the original message, brief sections, suggested next steps and any translations or client replies in the brief. Its next steps are shorter than the server PDF's work plan. Only a status code returns to the popup. The extension never attaches the file to a reply.
-
 - The popup checks the active tab's URL to show the appropriate buttons. It reads page content only after your click. There is no background inbox access. No mail password, API key or OAuth token is needed by the extension.
 - The preview stays in the popup until you choose to open the workspace. A one-time import is bound to the new tab using browser extension session storage. The address contains no email text. The import expires after ten minutes. Insertion, discard and closing that tab clear the pending copy. Cleanup may be delayed while the browser sleeps, but expired requests are rejected.
 - A content script runs only on the configured BriefReady host. It checks for a pending import. The email reaches the website when you click **Insert email** in the signed-in workspace. The site's own privacy and retention rules then apply. With Gemini enabled, generation sends the request through the existing backend to Gemini. Otherwise the site can use its local analysis. Copying a reply puts it on the system clipboard, which may sync across devices.
 - Open-message detection uses visible page elements on mail.google.com and outlook.live.com, outlook.office.com or outlook.office365.com. These layouts may change. Known quoted blocks and signatures are skipped where recognized. Always review the preview. If a thread is ambiguous or the email is inside a frame, select a passage or paste it directly into the website. The limit is 12,000 characters. Selection in form fields, restricted pages and embedded frames is unsupported.
-- The extension uses the Render workspace because it serves sign-in and the app together. A Netlify session may be separate. For another trusted deployment, update both `WORKSPACE` in `config.js` (origin without a trailing slash) and the content script match in `manifest.json` (origin plus `/*`). Use HTTPS for hosted deployments. For local development only, the original origin is `http://127.0.0.1:8000`. Keep the match limited to that host and reload.
+- The extension uses the Render workspace because it serves sign-in and the app together. A Netlify session may be separate. For another trusted deployment, update `WORKSPACE` in `config.js` (origin without a trailing slash) and both content script matches in `manifest.json` (origin plus `/*`). Use HTTPS for hosted deployments. For local development only, the original origin is `http://127.0.0.1:8000`. Keep the matches limited to that host and reload.
 
 ## Development checks
 
