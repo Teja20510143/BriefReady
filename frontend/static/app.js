@@ -26,7 +26,7 @@ function leaveWorkspace(expired) {
  if (expired && me?.owner && dirty) {
    try {
      const work = inEditor() ? {title:$("title").value,source,draft,replies,translation} : {source:$("source").value}
-     sessionStorage.setItem("reviewPending",JSON.stringify({owner:me.owner,work}))
+     sessionStorage.setItem("reviewPending",JSON.stringify({owner:me.owner,email:me.email,work}))
    } catch { /* Signing out must still work without browser storage. */ }
  }
  dirty = false
@@ -292,8 +292,11 @@ async function init(){
    pending=sessionStorage.getItem("pending")||""
    sessionStorage.removeItem("pending")
    const saved=JSON.parse(sessionStorage.getItem("reviewPending"))
-   sessionStorage.removeItem("reviewPending")
-   if(saved?.owner===me.owner)previous=saved.work
+   // A fresh database may reuse numeric IDs from a previous installation.
+   if(saved?.owner===me.owner && saved.email===me.email && !pending){
+     previous=saved.work
+     sessionStorage.removeItem("reviewPending")
+   }
  }catch{}
  setSource(pending||previous?.source||"")
  if(!pending&&previous?.draft)openBrief(previous)

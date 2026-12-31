@@ -1,13 +1,13 @@
-import os, sqlite3, time, secrets, hashlib, re, json
+import os, time, secrets, hashlib, re, json
 from io import BytesIO
 from typing import Literal
 from PIL import Image
 from pathlib import Path
-from contextlib import closing
 from collections import defaultdict, deque
 from threading import Lock
 
 import httpx
+import psycopg
 from dotenv import load_dotenv
 from fastapi import Body, FastAPI, Request, Response, HTTPException, Depends
 from fastapi.responses import FileResponse, RedirectResponse, JSONResponse
@@ -21,6 +21,7 @@ from authlib.integrations.base_client.errors import OAuthError
 import unicodedata
 from pydantic import BaseModel, Field, field_validator
 from urllib.parse import urlsplit
+from .storage import DUPLICATE, Storage
 from .analysis import SAMPLE, RequestText, Brief, analyze
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -30,7 +31,9 @@ SECURE=BASE.startswith("https://")
 SECRET=os.getenv("SESSION_SECRET") or secrets.token_urlsafe(48)
 if os.getenv("APP_ENV")=="production" and (not SECURE or len(os.getenv("SESSION_SECRET",""))<32):
     raise RuntimeError("Set HTTPS BASE_URL and a strong SESSION_SECRET")
-DB=os.getenv("DB_PATH") or str(ROOT/"data/briefready.db")
+storage = Storage()
+storage.initialize()
+sql = storage.sql
 app=FastAPI(title="BriefReady API",version="1.0",docs_url=None if SECURE else "/docs")
 app.mount("/static",StaticFiles(directory=ROOT/"frontend/static"),name="static")
 app.add_middleware(TrustedHostMiddleware,allowed_hosts=[urlsplit(BASE).hostname])
@@ -48,29 +51,6 @@ for name,settings in {
     if all(os.getenv(name.upper()+suffix) for suffix in ("_CLIENT_ID","_CLIENT_SECRET")):
         oauth.register(name,**settings)
         providers.append(name)
-
-def connect():
-    return sqlite3.connect(DB,timeout=5)
-
-with closing(connect()) as db:
-    db.executescript("""
-    CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,email TEXT UNIQUE, password TEXT, identity TEXT UNIQUE);
-    CREATE TABLE IF NOT EXISTS account_settings(
-        uid INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-        theme TEXT CHECK(theme IN ('light','dark')),
-        logo BLOB
-    );
-    CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,uid INTEGER,expires INTEGER);
-    CREATE TABLE IF NOT EXISTS briefs(id INTEGER PRIMARY KEY,uid INTEGER,title TEXT,body TEXT,updated INTEGER);
-    CREATE INDEX IF NOT EXISTS history ON briefs(uid,updated);
-    """)
-
-def sql(query,*params):
-    with closing(connect()) as db, db:
-        c=db.execute(query,params)
-        if c.description:
-            return c.fetchall()
-        return c.lastrowid
 
 limits=defaultdict(deque)
 lock=Lock()
@@ -101,8 +81,13 @@ async def guard(req:Request,call_next):
         res.headers["Strict-Transport-Security"]="max-age=31536000"
     return res
 
+@app.exception_handler(psycopg.OperationalError)
+async def database_unavailable(request, exc):
+    return JSONResponse({"detail":"Account storage is temporarily unavailable. Please try again."},503)
+
 @app.get("/health")
 def health_check():
+    sql("SELECT 1")
     return {"status":"ok","application":"BriefReady"}
 
 def digest(req):
@@ -199,8 +184,8 @@ class Registration(Credentials):
 @app.post("/api/signup")
 def signup(req:Request,data:Registration):
     try:
-        user=sql("INSERT INTO users(email,password) VALUES(?,?)",data.email.lower(),ph.hash(data.password))
-    except sqlite3.IntegrityError:
+        user=sql("INSERT INTO users(email,password) VALUES(?,?)",data.email.lower(),ph.hash(data.password),insert_id=True)
+    except DUPLICATE:
         raise HTTPException(409,"Email unavailable. Try your original sign-in method.")
     return start(req,JSONResponse({"ok":True}),user)
 
@@ -246,9 +231,9 @@ async def callback(provider:str,request:Request):
             email=[e["email"] for e in emails if e["primary"] and e["verified"]][0]
         identity=f"{provider}:{sub}"
         rows=sql("SELECT id FROM users WHERE identity=?",identity)
-        user=rows[0][0] if rows else sql("INSERT INTO users(email,identity) VALUES(?,?)",email.lower(),identity)
+        user=rows[0][0] if rows else sql("INSERT INTO users(email,identity) VALUES(?,?)",email.lower(),identity,insert_id=True)
         return start(request,RedirectResponse("/"),user)
-    except (OAuthError,httpx.HTTPError,KeyError,IndexError,ValueError,TypeError,sqlite3.IntegrityError):
+    except (OAuthError,httpx.HTTPError,KeyError,IndexError,ValueError,TypeError,*DUPLICATE):
         return RedirectResponse("/?signin=failed")
 
 @app.post("/api/analyze")
@@ -277,7 +262,7 @@ def get(i:int,user=Depends(uid)):
 
 @app.post("/api/briefs")
 def save(data:Brief,user=Depends(uid)):
-    return {"id":sql("INSERT INTO briefs(uid,title,body,updated) VALUES(?,?,?,?)",user,data.title,data.model_dump_json(exclude_unset=True),int(time.time()))}
+    return {"id":sql("INSERT INTO briefs(uid,title,body,updated) VALUES(?,?,?,?)",user,data.title,data.model_dump_json(exclude_unset=True),int(time.time()),insert_id=True)}
 
 @app.put("/api/briefs/{i}")
 def update(i:int,data:Brief,user=Depends(uid)):

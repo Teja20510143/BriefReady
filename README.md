@@ -92,13 +92,16 @@ Open chrome://extensions, enable Developer mode, choose Load unpacked and select
 
 ## Deployment
 
-Use a single Docker instance behind HTTPS with a persistent writable volume mounted at /app/data (UID 10001). Build with docker build -t briefready . and expose container port 8000. Configure secrets through your host, never bake them into images. Set APP_ENV=production, BASE_URL to the exact public HTTPS origin, and SESSION_SECRET to a random value generated with python -c "import secrets; print(secrets.token_urlsafe(48))". Add Gemini and OAuth settings as needed. Set FORWARDED_ALLOW_IPS to trusted proxy IPs only. Preserve Host and forward HTTPS scheme. Check /health, browser login, provider callbacks, analysis and persistence after restart. Do not scale out with local SQLite or in-memory rate limits.
+Read [Account recovery and PostgreSQL setup](docs/storage.md) before changing any existing deployment. Back up recoverable data first. Render requires a private PostgreSQL DATABASE_URL with TLS. Adding the variable alone to a version without the storage changes will not migrate any records.
+
+Use a single Docker instance behind HTTPS. For self-hosted SQLite only, mount a persistent writable volume at /app/data (UID 10001) and set DB_PATH=/app/data/briefready.db. Build with docker build -t briefready . and expose container port 8000. Configure secrets through your host, never bake them into images. Set APP_ENV=production, BASE_URL to the exact public HTTPS origin, and SESSION_SECRET to a random value generated with python -c "import secrets; print(secrets.token_urlsafe(48))". Add Gemini and OAuth settings as needed. Set FORWARDED_ALLOW_IPS to trusted proxy IPs only. Preserve Host and forward HTTPS scheme. Check /health, browser login, provider callbacks, analysis and persistence after restart. Do not scale out with local SQLite or in-memory rate limits.
 
 Before public use, configure proxy body and rate limits, backup and retention policies, email verification and recovery, abuse controls and monitoring. Review dependency versions and test real credentials with non-sensitive requests. Database contents are plaintext except password hashes and session token digests. No public hosting is provisioned.
 
 ## Files changed from Module 1
 
-- backend/app/main.py — routing, OAuth, sessions, rate limits, CSRF origin and custom header checks, SQLite ownership and history
+- backend/app/main.py — routing, OAuth, sessions, rate limits, CSRF origin and custom header checks, account ownership and history
+- backend/app/storage.py — PostgreSQL and local SQLite persistence
 - backend/app/analysis.py — Gemini request, structured validation, sample and evidence checks
 - backend/tests/test_app.py — isolated integration tests
 - frontend/index.html, frontend/static/styles.css, frontend/static/app.js — composer, account forms, editor and clipboard

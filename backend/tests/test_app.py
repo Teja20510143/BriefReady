@@ -4,7 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 tmp=tempfile.TemporaryDirectory()
 base="http://127.0.0.1:8000"
-os.environ.update(DB_PATH=str(Path(tmp.name)/"test.db"),APP_ENV="development",BASE_URL=base,GEMINI_API_KEY="")
+# Never let a developer's .env or deployment settings redirect tests to real data.
+os.environ.update(DATABASE_URL="",RENDER="",RENDER_SERVICE_ID="",DB_PATH=str(Path(tmp.name)/"test.db"),APP_ENV="development",BASE_URL=base,GEMINI_API_KEY="")
 from backend.app.main import app,sql
 from backend.app.analysis import SAMPLE,parse
 def client():
@@ -174,3 +175,16 @@ def test_login_page_is_the_only_signed_out_entry():
     login_screen(browser.get("/"))
     assert browser.get("/api/briefs").status_code == 401
     limits.clear()
+
+
+def test_outage_is_not_reported_as_bad_password(monkeypatch):
+    from backend.app import main
+    def unavailable(*_args):
+        raise main.psycopg.OperationalError("private connection info")
+    main.limits.clear()
+    monkeypatch.setattr(main,"sql",unavailable)
+    for r in [client().get("/health"),
+              client().post("/api/login",json={"email":"user@example.org","password":"Sample-1234"})]:
+        assert r.status_code == 503
+        assert "temporarily unavailable" in r.json()["detail"]
+        assert "private connection" not in r.text
