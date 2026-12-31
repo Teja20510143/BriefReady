@@ -6,6 +6,7 @@
   <link rel="stylesheet" href="popup.css">
   <script src="config.js" defer></script>
   <script src="capture.js" defer></script>
+  <script src="pdf-fallback.js" defer></script>
   <script src="popup.js" defer></script>
 </head>
 <body>
@@ -36,10 +37,10 @@
     </section>
     <section id="client" hidden>
       <h1>Private freelancer copy</h1>
-      <p>Choose <strong>Save as PDF</strong> in the print dialog. This copy includes the original request.</p>
-      <button class="primary" id="print">
+      <p>Download the open brief and original request directly on this device. Keep this copy private.</p>
+      <button class="primary" id="download">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>
-        Save private PDF
+        Download private PDF
       </button>
       <h2>Prepare a client reply</h2>
       <p>Read only the clarification questions. If the contact window is open, only checked questions are used.</p>

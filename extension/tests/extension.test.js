@@ -29,94 +29,6 @@ test("MV3 only runs persistently on the workspace, with no mailbox or send permi
   }
 })
 
-function legacyEditor({approve=true, updated=false} = {}) {
-  let click, listener, timer, section = {}
-  const events = []
-  const button = {onclick(){}, addEventListener(event, fn, capturePhase){
-    assert.equal(event,"click")
-    assert.equal(capturePhase,true)
-    click = fn
-  }}
-  const status = {textContent:""}
-  const document = {
-    body:{hidden:false},
-    getElementById:id=>({downloadBrief:button, status, printBrief:{}})[id],
-    querySelector:s=>s.includes("#section-confirmed") ? section : null
-  }
-  class MutationObserver {
-    constructor(fn){listener=fn}
-    observe(){}
-    disconnect(){listener=null}
-  }
-  const window = {
-    notify:text=>status.textContent=text,
-    confirm:text=>{assert.match(text,/Save as PDF/); events.push("offer"); return approve},
-    payload:()=>{events.push("payload");return {title:"Private edit"}},
-    printHandoff:data=>{assert.equal(data.title,"Private edit");events.push("print")}
-  }
-  window.top=window
-  if (updated) window.offerPrivatePrint=()=>{}
-  vm.runInNewContext(src("pdf-fallback.js"), {window,document,location:new URL(site),
-    MutationObserver, setTimeout:fn=>{timer=fn},clearTimeout:()=>{timer=null}})
-  return {
-    events, button, status, document,
-    watching:()=>!!listener, switchBrief:()=>{section={}}, expire:()=>timer?.(),
-    start(isTrusted=true) {
-      click?.({isTrusted})
-      button.disabled=true
-      listener?.([{target:button}])
-    },
-    finish(message) {
-      const changes=[{target:button}]
-      if (message!==undefined) {
-        status.textContent=message
-        changes.push({target:status})
-      }
-      button.disabled=false
-      listener?.(changes)
-    }
-  }
-}
-const plainError = `Unexpected token 'I', "Internal S"... is not valid JSON`
-test("the legacy PDF button offers one private preview for a plain-text server error", () => {
-  const page=legacyEditor()
-  page.start()
-  assert.deepEqual(page.events,[])
-  page.finish(plainError)
-  assert.deepEqual(page.events,["offer","payload","print"])
-  assert.equal(page.status.textContent,"")
-  assert.equal(page.watching(),false)
-  page.finish(plainError)
-  assert.equal(page.events.length,3)
-  const cancel=legacyEditor({approve:false})
-  cancel.start()
-  cancel.finish(plainError)
-  assert.deepEqual(cancel.events,["offer"])
-})
-test("successful downloads, stale errors, invalid quotes and sign-in keep their usual behavior", () => {
-  for (const text of [undefined, "Check the highlighted source quote.", "Please sign in again."]) {
-    const page=legacyEditor()
-    page.status.textContent=plainError
-    page.start()
-    page.finish(text)
-    assert.deepEqual(page.events,[])
-    assert.equal(page.status.textContent,text ?? plainError)
-    assert.equal(page.watching(),false)
-  }
-})
-test("no fallback for another brief, a hidden page, a synthetic click or a newer editor", () => {
-  for (const action of ["switch","hidden","synthetic","updated","timeout"]) {
-    const page=legacyEditor({updated:action==="updated"})
-    page.start(action!=="synthetic")
-    if(action==="switch")page.switchBrief()
-    if(action==="hidden")page.document.hidden=true
-    if(action==="timeout")page.expire()
-    page.finish(plainError)
-    assert.deepEqual(page.events,[])
-    assert.equal(page.watching(),false)
-  }
-})
-
 function popup(url, execute) {
   const elements = new Map()
   const element = id => {
@@ -134,7 +46,7 @@ function popup(url, execute) {
     runtime:{sendMessage:async message => {sends.push(message); return {ok:true}}}
   }
   const document = {getElementById:element, querySelectorAll:() => ["start","preview","client","draft"].map(element)}
-  const ready = vm.runInNewContext([config,capture,src("popup.js")].join("\n"), {chrome,document,URL,window:{close(){}}})
+  const ready = vm.runInNewContext([config,capture,src("pdf-fallback.js"),src("popup.js")].join("\n"), {chrome,document,URL,location:{protocol:"chrome-extension:"},window:{close(){}}})
   return {ready,reads,sends,element}
 }
 
@@ -157,91 +69,160 @@ test("opening the popup does not read email, and only the edited text travels on
   assert.equal(element("request").value, "")
 })
 
-function printPage() {
-  const draft = {source:"Confidential client text"}
-  const printed = []
-  const window = {payload:()=>draft, printHandoff:data=>printed.push(data)}
-  window.top = window
-  const document = {
-    body:{hidden:false},
-    querySelector:selector=>selector === "#desk:not([hidden]) #editor:not([hidden])",
-    getElementById:id=>id === "printBrief"
+function pdfEditor(respond) {
+  const requests=[], files=[], notices=[], actions=[]
+  let click, section={}
+  const button={disabled:false, addEventListener(type, fn, capture){
+    assert.equal(type,"click")
+    assert.equal(capture,true)
+    click=fn
+  }}
+  const source=("Our private request for a bakery.\n\n").repeat(160)+"End of message"
+  const brief={title:"Fresh draft",source,translation:null,replies:["One answer"],
+    draft:{confirmed:[{note:"A bakery",quote:"bakery"}],unclear:[],missing:["Budget"],
+      proposed:[{title:"Wireframes",done:true}],questions:["When do you need it?"]}}
+  const window={
+    payload:()=>{actions.push("payload"); return brief},
+    notify:message=>notices.push(message),
+    sessionRequest:async (...args)=>{requests.push(args); return respond?.()},
+    confirm(){actions.push("confirm")},
+    print(){actions.push("print")}
   }
-  return {context:{window,document,location:new URL(site)}, draft, printed}
+  window.top=window
+  const document={
+    body:{hidden:false},
+    querySelector:s=>s.includes("#section-confirmed") ? section : null,
+    getElementById:id=>id==="downloadBrief"?button:null,
+    createElement(tag) {
+      if (tag==="canvas") return {getContext:()=>({measureText:s=>({width:s.length*6})})}
+      assert.equal(tag,"a")
+      return {click(){actions.push([this.download,this.href])}}
+    }
+  }
+  const context={window,document,location:new URL(site),structuredClone,AbortSignal,Blob,
+    URL:{createObjectURL:b=>{files.push(b);return "blob:private"}},setTimeout(){}}
+  vm.runInNewContext(src("pdf-fallback.js"),context)
+  return {brief,context,requests,files,notices,actions,button,
+    switchBrief(){section={}},
+    click: (isTrusted=true)=>click({isTrusted,preventDefault(){},stopImmediatePropagation(){}})}
 }
-function runPrint(info, context) {
-  // The injected function must work without popup globals or closures.
-  return vm.runInNewContext("(" + info.func.toString() + ")", context)(...info.args)
-}
-async function clickPrint(context) {
-  let result
-  const p = popup(site, info=>{
-    result = runPrint(info, context)
+const pdfResponse=body=>new Response(body,{headers:{"Content-Type":"application/pdf"}})
+test("one trusted click reuses a healthy server PDF without a confirmation or another POST",async()=>{
+  const pdf="%PDF-1.4\nserver fixture\n%%EOF"
+  const p=pdfEditor(()=>pdfResponse(pdf))
+  assert.equal(p.actions.length,0)
+  await p.click(false)
+  assert.equal(p.actions.length,0)
+  await p.click()
+  assert.deepEqual(p.actions,["payload",["freelancer-brief.pdf","blob:private"]])
+  assert.equal(p.requests.length,1)
+  assert.equal(p.requests[0][0],"/api/briefs/pdf")
+  assert.equal(p.requests[0][1].method,"POST")
+  assert.deepEqual(JSON.parse(p.requests[0][1].body),p.brief)
+  assert.equal(await p.files[0].text(),pdf)
+  assert.equal(p.button.disabled,false)
+})
+test("a 500, network error, browser font request or corrupt download produces a complete local PDF",async()=>{
+  for (const response of [
+    ()=>new Response("Internal Server Error",{status:500}),
+    ()=>new Response("<html>maintenance</html>"),
+    ()=>{throw Error("network unavailable")},
+    ()=>Response.json({detail:"browser_print"},{status:422}),
+    ()=>pdfResponse("%PDF-1.4\ntruncated")
+  ]) {
+    const p=pdfEditor(response)
+    await p.click()
+    assert.equal(p.requests.length,1)
+    assert.deepEqual(p.actions,["payload",["freelancer-brief.pdf","blob:private"]])
+    assert.equal(p.files.length,1)
+    assert.equal(p.files[0].type,"application/pdf")
+    const pdf=await p.files[0].text()
+    assert.match(pdf,/^%PDF-1.7/)
+    assert.match(pdf,/%%EOF\s*$/)
+    assert.ok(pdf.match(/\/Type \/Page /g).length > 1)
+    const xref=Number(pdf.match(/startxref\n(\d+)/)[1])
+    assert.equal(pdf.slice(xref,xref+4),"xref")
+    const strings=Array.from(pdf.matchAll(/<([a-f0-9]+)> Tj/g),m=>Buffer.from(m[1],"hex").toString("latin1")).join("\n")
+    for(const t of ["Fresh draft","End of message","One answer","Budget","Wireframes","When do you need it?","Suggested work plan"]) {
+      assert.ok(strings.includes(t))
+    }
+    assert.equal(strings.match(/Our private request/g).length,160)
+  }
+})
+test("sign-in failures, invalid fields and quotes do not download or expose the request",async()=>{
+  for(const status of [401,403,422]) {
+    const p=pdfEditor(()=>Response.json({detail:"confidential data"},{status}))
+    await p.click()
+    assert.equal(p.files.length,0)
+    assert.equal(p.button.disabled,false)
+    assert.doesNotMatch(p.notices.join(" " ),/confidential/)
+  }
+  const p=pdfEditor()
+  p.context.window.payload=()=>{throw Error("confidential quote")}
+  await p.click()
+  assert.equal(p.requests.length,0)
+  assert.equal(p.files.length,0)
+  assert.doesNotMatch(p.notices[0],/confidential/)
+})
+test("ignore duplicate clicks and never download after a brief switch or sign-out",async()=>{
+  for (const change of [p=>p.switchBrief(),p=>p.context.document.body.hidden=true]) {
+    let finish
+    const p=pdfEditor(()=>new Promise(resolve=>{finish=resolve}))
+    const first=p.click()
+    assert.equal(p.button.disabled,true)
+    await p.click()
+    assert.equal(p.requests.length,1)
+    change(p)
+    finish(new Response("Internal Server Error",{status:500}))
+    await first
+    assert.equal(p.files.length,0)
+    assert.equal(p.button.disabled,false)
+  }
+})
+async function toolbarDownload(context) {
+  let call, result
+  const p=popup(site,async info=>{
+    call=info
+    result=await vm.runInNewContext("("+info.func.toString()+")",context)(...info.args)
     return [{result}]
   })
   await p.ready
-  await p.element("print").onclick()
-  return {...p, result}
+  assert.equal(p.reads.length,0)
+  await p.element("download").onclick()
+  return {...p,call,result}
 }
-test("private print runs only on click and returns no brief content to the popup", async () => {
-  const {context, draft, printed} = printPage()
-  let call, result
-  const {ready,reads,sends,element} = popup(site + "/", info=>{
-    call = info
-    result = runPrint(info, context)
-    return [{result}]
-  })
-  await ready
-  assert.equal(element("client").hidden, false)
-  assert.equal(reads.length, 0)
-  await element("print").onclick()
-  assert.equal(call.target.tabId, 1)
-  assert.equal(call.target.allFrames, undefined)
-  assert.equal(call.world, "MAIN")
-  assert.deepEqual([...call.args], [site])
-  assert.equal(printed.length, 1)
-  assert.equal(printed[0], draft)
-  assert.equal(result, "opened")
-  assert.equal(sends.length, 0)
-  assert.equal(element("reply").value, "")
-  assert.match(element("msg").textContent, /Save as PDF/)
-  assert.equal(element("read").disabled, false)
-  assert.equal(element("print").disabled, false)
+test("the toolbar downloads directly on an open tab without the server or a reply",async()=>{
+  const page=pdfEditor()
+  const p=await toolbarDownload(page.context)
+  assert.equal(p.call.world,"MAIN")
+  assert.equal(p.call.target.tabId,1)
+  assert.deepEqual([...p.call.args],[site])
+  assert.equal(p.result,"started")
+  assert.equal(page.files.length,1)
+  assert.deepEqual(page.actions,["payload",["freelancer-brief.pdf","blob:private"]])
+  assert.equal(page.requests.length,0)
+  assert.equal(p.sends.length,0)
+  assert.equal(p.element("reply").value,"")
+  assert.match(p.element("msg").textContent,/download started/)
+  assert.equal(p.element("download").disabled,false)
+  assert.equal(p.element("read").disabled,false)
 })
-test("private print rejects mail tabs, navigated tabs, frames, sign-in and open dialogs", async () => {
-  const mail = popup(gmail)
+test("toolbar ignores email, frames, other routes, hidden editors and open dialogs",async()=>{
+  const mail=popup(gmail)
   await mail.ready
-  await mail.element("print").onclick()
-  assert.equal(mail.reads.length, 0)
-  for (const [change, code] of [
-    [ctx=>ctx.location = new URL(gmail), "closed"],
-    [ctx=>ctx.location = new URL(site + "/other"), "closed"],
-    [ctx=>ctx.window.top = {}, "closed"],
-    [ctx=>ctx.document.body.hidden = true, "closed"],
-    [ctx=>ctx.document.querySelector = ()=>null, "closed"],
-    [ctx=>ctx.document.querySelector = ()=>true, "dialog"],
-    [ctx=>ctx.window.printHandoff = undefined, "unavailable"]
+  await mail.element("download").onclick()
+  assert.equal(mail.reads.length,0)
+  for(const change of [
+    ctx=>ctx.location=new URL(gmail),ctx=>ctx.location=new URL(site+"/other"),
+    ctx=>ctx.window.top={},ctx=>ctx.document.body.hidden=true,
+    ctx=>ctx.document.querySelector=()=>null,ctx=>ctx.document.querySelector=()=>true
   ]) {
-    const {context, printed} = printPage()
-    change(context)
-    let accessed = false
-    context.window.payload = ()=>{accessed = true}
-    const {result} = await clickPrint(context)
-    assert.equal(result, code)
-    assert.equal(accessed, false)
-    assert.equal(printed.length, 0)
-  }
-})
-test("validation and print errors never expose text or disable subsequent actions", async () => {
-  for (const field of ["payload","printHandoff"]) {
-    const {context} = printPage()
-    context.window[field] = ()=>{throw Error("Confidential quote")}
-    const p = await clickPrint(context)
-    assert.equal(p.result, field === "payload" ? "quote" : "unavailable")
-    assert.doesNotMatch(p.element("msg").textContent, /Confidential/)
-    assert.equal(p.element("print").disabled, false)
-    assert.equal(p.element("read").disabled, false)
-    assert.equal(p.sends.length, 0)
+    const page=pdfEditor()
+    change(page.context)
+    const p=await toolbarDownload(page.context)
+    assert.notEqual(p.result,"started")
+    assert.equal(page.actions.length,0)
+    assert.equal(page.files.length,0)
   }
 })
 

@@ -71,47 +71,23 @@ async function capture(mode) {
   }
 }
 
-// Run in the workspace's main world only on click. Keep the draft in the
-// page and return a status code to the popup, even on validation errors.
-function printPrivateBrief(expectedOrigin) {
-  if (window !== window.top || location.origin !== expectedOrigin || location.pathname !== "/" ||
-      document.body.hidden || !document.querySelector("#desk:not([hidden]) #editor:not([hidden])")) {
-    return "closed"
-  }
-  if (document.querySelector("dialog[open]")) return "dialog"
-  if (typeof window.payload !== "function" || typeof window.printHandoff !== "function" ||
-      !document.getElementById("printBrief")) return "unavailable"
-  let data
-  try {
-    data = window.payload()
-  } catch {
-    return "quote"
-  }
-  try {
-    window.printHandoff(data)
-    return "opened"
-  } catch {
-    return "unavailable"
-  }
-}
-
-$("print").onclick = async () => {
-  if (origin !== WORKSPACE || $("print").disabled) return
-  $("print").disabled = $("read").disabled = true
+$("download").onclick = async () => {
+  if (origin !== WORKSPACE || $("download").disabled) return
+  $("download").disabled = $("read").disabled = true
   status()
   try {
     const [{result}] = await chrome.scripting.executeScript({
-      target: {tabId: tab.id}, world: "MAIN", func: printPrivateBrief, args: [WORKSPACE]
+      target: {tabId: tab.id}, world: "MAIN", func: window.downloadPrivatePdf, args: [WORKSPACE]
     })
     if (result === "closed") return status("Open a generated or saved brief in BriefReady first.")
     if (result === "dialog") return status("Close the open dialog in BriefReady and try again.")
     if (result === "quote") return status("Check the highlighted quote against the original request or a client reply.")
-    if (result !== "opened") throw Error()
-    status("Choose Save as PDF in the print dialog to keep your private copy.", true)
+    if (result !== "started") throw Error()
+    status("PDF download started. Check your browser’s downloads.", true)
   } catch {
-    status("Couldn’t open the print dialog. Use Copy brief to keep your work before reloading.")
+    status("Couldn’t start the PDF download. Your brief is still open.")
   } finally {
-    $("print").disabled = $("read").disabled = false
+    $("download").disabled = $("read").disabled = false
   }
 }
 
