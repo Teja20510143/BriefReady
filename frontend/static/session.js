@@ -1,6 +1,12 @@
 // Shared by the public account page and the signed-in workspace.
 const $ = id => document.getElementById(id)
 
+// A successful first visit enables a bounded retry on later visits. The
+// sign-in page and editor must work even when browser policy blocks workers.
+if (window.isSecureContext && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/open-worker.js", {updateViaCache: "none"}).catch(() => {})
+}
+
 // The extension sends its selection in a fragment. Consume it only after sign-in.
 if (location.hash.startsWith("#capture=")) {
   try {

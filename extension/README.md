@@ -1,4 +1,4 @@
-# BriefReady for Chrome and Edge · 1.2.0
+# BriefReady for Chrome and Edge · 1.2.1
 
 **Start here** · In the extracted judge kit, open **START-HERE.html** beside the **extension** folder for an offline example. A live brief requires an internet connection and a BriefReady account. The example never needs access to a personal inbox.
 
@@ -8,7 +8,13 @@
 2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge. Turn on **Developer mode**.
 3. Click **Load unpacked**. Select the folder that contains `manifest.json`. Pin BriefReady for easy access. Disable an older copy if necessary.
 
-Use Chrome 120+ or a current Chromium-based Edge. Disable older copies before loading a new folder. For an existing tab, use the extension's **Download private PDF** right away, even for unsaved edits. Save your work before refreshing. The **Freelancer PDF** button uses the update on tabs opened or reloaded after installing 1.2.0.
+Use Chrome 120+ or a current Chromium-based Edge. Disable older copies before loading a new folder. For an existing tab, use the extension's **Download private PDF** right away, even for unsaved edits. Save your work before refreshing. The **Freelancer PDF** button uses the update on tabs opened or reloaded after installing 1.2.1.
+
+## If the workspace shows a gateway error
+
+Open the usual [BriefReady website](https://briefready-b1uj.onrender.com/). On a 502, 503 or 504 error page, the extension checks the public health endpoint for up to 90 seconds. Once the service responds, it reopens the same address automatically. It allows one automatic retry per tab in two minutes to prevent loops. If the check times out, select **Try again**.
+
+This works when the browser lets extensions run on the error page. If Chrome or Edge shows its own network error screen, wait about a minute and refresh the tab once. The extension never submits a form, refreshes an open editor, or sends account details to the health endpoint.
 
 ## Try a sample first
 

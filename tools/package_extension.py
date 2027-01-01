@@ -9,7 +9,7 @@ OUT = ROOT / 'downloads' / 'BriefReady-Judges.zip'
 # Allow only shipped assets. Do not recursively include local files from the project.
 FILES = ['manifest.json', 'README.md', 'popup.html', 'popup.css', 'popup.js',
          'config.js', 'capture.js', 'pdf-fallback.js', 'worker.js',
-         'workspace.css', 'workspace.js', 'briefready.png']
+         'workspace.css', 'workspace.js', 'recovery.js', 'briefready.png']
 
 
 def build():

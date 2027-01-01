@@ -19,7 +19,7 @@ test("MV3 only runs persistently on the workspace, with no mailbox or send permi
     assert.ok(!script.all_frames)
   }
   assert.deepEqual(manifest.content_scripts.map(c=>[c.world || "ISOLATED", ...c.js]),
-    [["ISOLATED","workspace.js"],["MAIN","pdf-fallback.js"]])
+    [["ISOLATED","recovery.js","workspace.js"],["MAIN","pdf-fallback.js"]])
   assert.equal(manifest.host_permissions, undefined)
   assert.equal(manifest.externally_connectable, undefined)
   assert.equal(vm.runInNewContext(config + "\nWORKSPACE"), site)
@@ -467,4 +467,65 @@ test("the demo request produces traceable evidence and a separate client questio
   assert.ok(reply.includes(question))
   assert.ok(!reply.includes(source))
   assert.doesNotMatch(reply, /online ordering|[Bb]udget|[Ww]ebsite layout/)
+})
+
+function gateway(status, {path="/", editor=false, failed=false}={}) {
+  const log = {calls: [], opened: [], failed}
+  let now = 1000, stored
+  const window = {addEventListener() {}}
+  window.top = window
+  const location = new URL(site+path)
+  location.replace = url => log.opened.push(url)
+  const scope = {
+    window, location, AbortSignal,
+    Date:{now:()=>now}, setTimeout(fn,ms){now+=ms; fn()},
+    document:{querySelector:()=>editor, body:{prepend(){}}, createElement(tag) {
+      const el = {append(){}, setAttribute(){}}
+      if (tag==="button") log.button=el
+      return el
+    }},
+    performance:{getEntriesByType:()=>[{responseStatus:status}]},
+    sessionStorage:{getItem:()=>stored, setItem:(key,value)=>{stored=value}},
+    async fetch(url,options) {
+      log.calls.push({url,options})
+      return {ok:true, json:async()=>log.failed? {}:{status:"ok",application:"BriefReady"}}
+    }
+  }
+  log.open = async () => {
+    vm.runInNewContext(config + "\n" + src("recovery.js"),{...scope})
+    await new Promise(resolve=>setImmediate(resolve))
+  }
+  return log
+}
+test("gateway recovery is restricted to the homepage and stops on a repeated 502", async()=>{
+  for (const code of [502,503,504]) {
+    const log=gateway(code,{path:"/?utm_source=sample"})
+    await log.open()
+    await log.open()
+    assert.deepEqual(log.opened,[site+"/?utm_source=sample"])
+    assert.equal(log.calls.length,1)
+    const {url,options}=log.calls[0]
+    assert.equal(url,"/health")
+    assert.equal(options.credentials,"omit")
+    assert.equal(options.method??"GET","GET")
+    assert.equal(options.body,undefined)
+  }
+})
+test("recovery leaves successful pages, editors, auth callbacks and unrelated errors alone", async()=>{
+  for (const log of [gateway(200),gateway(401),gateway(500),gateway(502,{editor:true}),
+      gateway(502,{path:"/oauth/google/callback"}),gateway(503,{path:"/api/briefs"})]) {
+    await log.open()
+    assert.equal(log.calls.length,0)
+    assert.deepEqual(log.opened,[])
+  }
+})
+test("unrecognized health responses time out and permit a manual retry",async()=>{
+  const log=gateway(502,{failed:true})
+  await log.open()
+  assert.ok(log.calls.length>1 && log.calls.length<17)
+  assert.deepEqual(log.opened,[])
+  assert.equal(log.button.hidden,false)
+  log.failed=false
+  await log.button.onclick()
+  assert.deepEqual(log.opened,[site+"/"])
 })

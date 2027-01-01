@@ -7,3 +7,11 @@
 .br-import span {flex:1 1 200px}
 .br-import button {width:auto; margin:0; padding:7px 12px; font-size:14px}
 .br-import button:first-of-type:not(:only-of-type) {background:#c51030; color:white}
+
+.br-recovery {
+  position: fixed; inset: 12px 12px auto; z-index: 2147483647;
+  margin: auto; max-width: 36rem; padding: 16px 20px;
+  background: #16141b; color: #fff; border-left: 4px solid #ff244a;
+  border-radius: 12px; box-shadow: 0 6px 25px #0003; font: 16px/1.5 system-ui, sans-serif;
+}
+.br-recovery button {margin: 6px; padding: 6px 12px; cursor: pointer}

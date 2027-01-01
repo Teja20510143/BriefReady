@@ -112,6 +112,11 @@ def current(req:Request):
     rows=sql("SELECT uid,email FROM sessions JOIN users ON users.id=uid WHERE token=? AND expires>?",digest(req),time.time())
     return rows[0] if rows else None
 
+@app.get("/open-worker.js", include_in_schema=False)
+def open_worker():
+    # Serve at the root so the worker can handle homepage navigations.
+    return FileResponse(ROOT / "frontend" / "open-worker.js", media_type="text/javascript")
+
 @app.get("/", include_in_schema=False)
 def home(user=Depends(current)):
     # Only the static asset directory is mounted. Both HTML documents are private to this route.
